@@ -12,6 +12,18 @@ RMEnsure ARMEABISupport 1.03 IfThere System:Modules.ARMEABISupport Then RMLoad S
 RMEnsure ARMEABISupport 1.03 Error ioquake3 needs ARMEABISupport 1.03 or later (from PackMan)
 RMEnsure PThreadTicker 0.03 RMLoad <ioquake3$Dir>.PThrTicker
 
+| --- OpenGL: !RunImage is an ELF program that loads riscos-mesa's libraries
+| (OpenGL, EGL, GLU, the Pi 4 GPU library) from !MesaLibs, through !SharedLibs'
+| ld-riscos/so/2, so a newer !MesaLibs needs no new ioquake3.
+If "<SharedLibs$Dir>"="" Then IfThere Boot:Resources.!SharedLibs.!Boot Then Run Boot:Resources.!SharedLibs.!Boot
+If "<MesaLibs$Dir>"="" Then IfThere Boot:Resources.!MesaLibs.!Boot Then Run Boot:Resources.!MesaLibs.!Boot
+If "<MesaLibs$Dir>"="" Then Error ioquake3 needs !MesaLibs (riscos-mesa 20.3.5-26 or later, from PackMan) in !Boot.Resources
+Set ioquake3$SO2 0
+IfThere SharedLibs:lib.ld-riscos-eabihf/so Then Set ioquake3$SO2 1
+If <ioquake3$SO2>=0 Then Error ioquake3 needs !SharedLibs (from PackMan) in !Boot.Resources, then a restart
+Unset ioquake3$SO2
+Set ioquake3$LD$Env "LD_LIBRARY_PATH=/MesaLibs:"
+
 | --- Sound: SharedSoundBuffer if it's in !System, else DigitalRenderer.
 RMEnsure StreamManager 0.03 IfThere System:Modules.StreamMan Then RMLoad System:Modules.StreamMan
 RMEnsure SharedSoundBuffer 0.07 IfThere System:Modules.SSBuffer Then RMLoad System:Modules.SSBuffer
@@ -25,8 +37,9 @@ IfThere <ioquake3$Dir>.demoq3.pak0/pk3 Then Set ioquake3$Game demoq3
 IfThere <ioquake3$Dir>.baseoa.pak0/pk3 Then Set ioquake3$Game baseoa
 IfThere <ioquake3$Dir>.baseq3.pak0/pk3 Then Set ioquake3$Game baseq3
 Dir <ioquake3$Dir>
-| The heap is a dynamic area, so the slot only holds the program.
-If "<ioquake3$Game>"<>"" Then WimpSlot -min 24000K -max 24000K
+| The heap is a dynamic area, so the slot only holds the program: its code and
+| zero-initialised data (about 31 MB), all of which an ELF program's slot must hold.
+If "<ioquake3$Game>"<>"" Then WimpSlot -min 36000K -max 36000K
 If "<ioquake3$Game>"="baseq3" Then Run <ioquake3$Dir>.!RunImage +set fs_basepath . +set fs_homepath . %*0 >/<ioquake3$Dir>/stdout 2>/<ioquake3$Dir>/stderr
 If "<ioquake3$Game>"="baseoa" Then Run <ioquake3$Dir>.!RunImage +set fs_basepath . +set fs_homepath . +set com_basegame baseoa %*0 >/<ioquake3$Dir>/stdout 2>/<ioquake3$Dir>/stderr
 If "<ioquake3$Game>"="demoq3" Then Run <ioquake3$Dir>.!RunImage +set fs_basepath . +set fs_homepath . +set com_basegame demoq3 %*0 >/<ioquake3$Dir>/stdout 2>/<ioquake3$Dir>/stderr

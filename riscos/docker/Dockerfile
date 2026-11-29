@@ -1,13 +1,13 @@
 # RISC OS port, copyright David Sharp 2026, GPL 2
 # Cross-build environment for ioquake3 on RISC OS 5 (ARMv7, Raspberry Pi):
 # riscos-crossdev 1.11 (GCCSDK GCC 10.2, UnixLib 5.0.3.7) with riscos-mesa's
-# 20.3.5-23 devkit in place of the one it carries (20.3.5-18): Mesa OpenGL 2.1
-# in software, the GPU through RISC3D (libMesaGPU for a native Pi 4), SDL 2.26,
-# OpenAL Soft, zlib.
+# 20.3.5-26 devkit in place of the one it carries (20.3.5-18): Mesa OpenGL 2.1
+# in software, the GPU through RISC3D (libMesaGPU for a native Pi 4), SDL 2.32,
+# OpenAL Soft, zlib, static and (lib/shared) as the shared libraries of !MesaLibs.
 #   docker build --platform linux/amd64 -t q3-riscos-r3d riscos/docker
 FROM ghcr.io/adyoull/riscos-crossdev:1.11
-ARG MESA_DEVKIT=20.3.5-23
-ARG MESA_DEVKIT_SHA256=fc8e190e4870bedf82c085bca3267f197117c07a4ab2c3f57def8a8404403609
+ARG MESA_DEVKIT=20.3.5-26
+ARG MESA_DEVKIT_SHA256=def86c5051612703c9e1d51b6d2ef43bba8741e60a18cfbfcfda9f154789e6d8
 RUN curl -fsSL -o /tmp/devkit.tgz \
       https://github.com/adyoull/riscos-mesa/releases/download/v$MESA_DEVKIT/riscos-mesa-devkit-$MESA_DEVKIT.tgz \
  && echo "$MESA_DEVKIT_SHA256  /tmp/devkit.tgz" | sha256sum -c - \
@@ -16,5 +16,6 @@ RUN curl -fsSL -o /tmp/devkit.tgz \
  && tar xzf /tmp/devkit.tgz -C /opt/riscos-crossdev/devkit/env --strip-components=1 \
  && rm /tmp/devkit.tgz \
  && grep -q "$MESA_DEVKIT" /opt/riscos-crossdev/devkit/env/VERSION \
- && test -f /opt/riscos-crossdev/devkit/env/lib/libMesaGPU.a
+ && test -f /opt/riscos-crossdev/devkit/env/lib/libMesaGPU.a \
+ && test -f /opt/riscos-crossdev/devkit/env/lib/shared/libOSMesa.so.8
 WORKDIR /work

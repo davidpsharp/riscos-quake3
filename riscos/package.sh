@@ -13,7 +13,13 @@ A=$B/app/!ioquake3
 rm -rf $B/app && mkdir -p $B/app
 cp -r riscos/app/!ioquake3 $B/app/
 arm-riscos-gnueabihf-strip -o $B/ioquake3.stripped $B/RelWithDebInfo/ioquake3
-elf2aif -e $B/ioquake3.stripped "$A/!RunImage,ff8" >/dev/null
+# a mixed program (RISCOS_MIXED) stays an ELF, which !SharedLibs runs; a static one is made AIF
+if grep -q '^RISCOS_MIXED:BOOL=ON' $B/CMakeCache.txt; then
+  $RCD_DIR/checks/check-mixed-package.sh $B/RelWithDebInfo/ioquake3 "$RISCOS_DEVKIT/riscos/!MesaLibs/lib" >/dev/null
+  cp $B/ioquake3.stripped "$A/!RunImage,e1f"
+else
+  elf2aif -e $B/ioquake3.stripped "$A/!RunImage,ff8" >/dev/null
+fi
 cp $RISCOS_TOOLCHAIN/riscos/PThrTicker,ffa $A/ 2>/dev/null || cp $RISCOS_DEVKIT/riscos/PThrTicker,ffa $A/
 # the launcher, which !Run uses to fetch the free demo when there's no game data
 sh riscos/launcher/build.sh >/dev/null

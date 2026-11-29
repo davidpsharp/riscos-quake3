@@ -4,7 +4,7 @@
 # (overlay/, a copy: see overlay/SOURCE) and then this port's own fixes (patches/,
 # which should go to riscos-mesa in time). Run inside the q3-riscos image:
 #   riscos/sdk.sh riscos/sdl2/build.sh
-# The library and headers go in build/riscos-sdl2-r3d/stage, which
+# The library and headers go in build/riscos-sdl2-r3d/stage (or $SDL_B/stage), which
 # riscos/cmake/SDL2 uses instead of the devkit's libSDL2.a when it's there.
 # Configured as riscos-mesa's build/build-sdl2.sh does it (with GL through OSMesa and
 # EGL, from the devkit), so that SDL_RISCOS_FB_OVERLAY works.
@@ -14,7 +14,7 @@ SDL_V=2.32.10
 SDL_SHA256=03f9d7c191a837525c9cda6406af2f2e48be02b5e7eb03d949cc9f1e9ca41c8b
 HERE=riscos/sdl2
 DEVKIT=$RISCOS_DEVKIT
-B=build/riscos-sdl2-r3d
+B=${SDL_B:-build/riscos-sdl2-r3d}   # SDL_B: another build (the mixed build's, say)
 STAGE=/work/$B/stage
 mkdir -p $B
 if [ ! -f $B/SDL-$SDL_V.tgz ]; then
