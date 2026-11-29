@@ -1,11 +1,17 @@
 ioquake3 for RISC OS
 ====================
-Version 0.2.1 (27 Nov 2026)
+Version 0.2.2 (29 Nov 2026)
 
 Quake III Arena's engine (ioquake3), for RISC OS 5 on a Raspberry Pi 2 or
 later (best on a Pi 4). With RISC3D (a Pi 4's GPU, or RoMac on a Mac) the
 GPU draws it at full size; without, the processor draws it with
 riscos-mesa's OpenGL at a low resolution scaled up to fill the screen.
+
+New in 0.2.2: OpenGL comes from Andy Youll's !MesaLibs (riscos-mesa
+20.3.5-26 or later) instead of being built in, so a newer !MesaLibs speeds
+up the game with no new ioquake3. On a Pi 4's GPU it draws about 1.7 times
+as fast as 0.2.1. !MesaLibs and !SharedLibs must be in !Boot.Resources
+(PackMan installs them with ioquake3).
 
 New in 0.2.1: Alt and Enter switches between full screen and a window
 (going to a window now draws at the window's size), and the Info window
@@ -74,14 +80,16 @@ You can leave the demo's demoq3 folder where it is: with baseq3 here,
 !Run starts the full game instead. Quake III: Team Arena (missionpack)
 hasn't been tried.
 
-You need SharedUnixLibrary and ARMEABISupport (from PackMan). For sound,
+You need SharedUnixLibrary, ARMEABISupport, !SharedLibs and !MesaLibs
+(riscos-mesa 20.3.5-26 or later), all from PackMan; !MesaLibs and
+!SharedLibs go in !Boot.Resources, then restart. For sound,
 SharedSoundBuffer and StreamManager, or DigitalRenderer, in !System.
 
 Playing
 -------
 Double-click !ioquake3. It starts full screen at the desktop's
 resolution, drawing 300 lines on a Pi 4 (about 25 to 35 frames a second
-with bots) or 200 on a slower Pi (a Pi 3: about 20), scaled up by the
+with bots) or 200 on a slower Pi (a Pi 3: about 17), scaled up by the
 Pi's display hardware (VideoOverlay).
 
 With a GPU (!RISC3D with a driver: RoMac on a Mac, or a Pi 4's
