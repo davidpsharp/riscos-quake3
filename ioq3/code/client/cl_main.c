@@ -3537,6 +3537,58 @@ void CL_Sayto_f( void ) {
 	CL_AddReliableCommand(va("tell %i \"%s\"", clientNum, p ), qfalse);
 }
 
+#ifdef __riscos__
+/*
+====================
+CL_RISCOS_PadBindings
+
+A game pad (SDL's game controller, through USBJoystick's driver in our SDL)
+works without setting up: once, its sticks and buttons are bound, where the
+config doesn't bind them already. The sticks are analogue (in_joystickUseAnalog).
+In the menus the D-pad, A and B work as the arrow keys, Return
+and Escape (CL_KeyEvent), and Start is Escape everywhere.
+====================
+*/
+static void CL_RISCOS_PadBindings( void ) {
+	static const struct { int key; const char *binding; } pad[] = {
+		{ K_PAD0_LEFTSTICK_UP, "+forward" },
+		{ K_PAD0_LEFTSTICK_DOWN, "+back" },
+		{ K_PAD0_LEFTSTICK_LEFT, "+moveleft" },
+		{ K_PAD0_LEFTSTICK_RIGHT, "+moveright" },
+		{ K_PAD0_RIGHTSTICK_UP, "+lookup" },
+		{ K_PAD0_RIGHTSTICK_DOWN, "+lookdown" },
+		{ K_PAD0_RIGHTSTICK_LEFT, "+left" },
+		{ K_PAD0_RIGHTSTICK_RIGHT, "+right" },
+		{ K_PAD0_RIGHTTRIGGER, "+attack" },
+		{ K_PAD0_LEFTTRIGGER, "+zoom" },
+		{ K_PAD0_RIGHTSHOULDER, "weapnext" },
+		{ K_PAD0_LEFTSHOULDER, "weapprev" },
+		{ K_PAD0_A, "+moveup" },
+		{ K_PAD0_B, "+movedown" },
+		{ K_PAD0_X, "+button2" },
+		{ K_PAD0_Y, "+scores" },
+		{ K_PAD0_BACK, "+scores" },
+		{ K_PAD0_LEFTSTICK_CLICK, "+speed" },
+		{ K_PAD0_RIGHTSTICK_CLICK, "centerview" },
+		{ K_PAD0_DPAD_LEFT, "weapprev" },
+		{ K_PAD0_DPAD_RIGHT, "weapnext" },
+		{ K_PAD0_DPAD_UP, "+button2" },
+		{ K_PAD0_DPAD_DOWN, "+movedown" },
+	};
+	int i;
+
+	if ( Cvar_Get( "cl_riscosPadBindings", "0", CVAR_ARCHIVE )->integer )
+		return;
+	for ( i = 0; i < ARRAY_LEN( pad ); i++ ) {
+		const char *binding = Key_GetBinding( pad[i].key );
+
+		if ( !binding || !binding[0] )
+			Key_SetBinding( pad[i].key, pad[i].binding );
+	}
+	Cvar_Set( "cl_riscosPadBindings", "1" );
+}
+#endif
+
 /*
 ====================
 CL_Init
@@ -3756,6 +3808,10 @@ void CL_Init( void ) {
 	CL_GenerateQKey();
 	Cvar_Get( "cl_guid", "", CVAR_USERINFO | CVAR_ROM );
 	CL_UpdateGUID( NULL, 0 );
+
+#ifdef __riscos__
+	CL_RISCOS_PadBindings();
+#endif
 
 	Com_Printf( "----- Client Initialization Complete -----\n" );
 }

@@ -1372,6 +1372,23 @@ Called by the system for both key up and key down events
 ===================
 */
 void CL_KeyEvent (int key, qboolean down, unsigned time) {
+#ifdef __riscos__
+	// A game pad in the menus (see CL_RISCOS_PadBindings): Start opens and
+	// closes them, and in them the D-pad, A and B are the arrow keys, Return
+	// and Escape (the sticks are analogue, so they don't make key events)
+	if( key == K_PAD0_START )
+		key = K_ESCAPE;
+	else if( Key_GetCatcher( ) & KEYCATCH_UI ) {
+		switch( key ) {
+		case K_PAD0_DPAD_UP: key = K_UPARROW; break;
+		case K_PAD0_DPAD_DOWN: key = K_DOWNARROW; break;
+		case K_PAD0_DPAD_LEFT: key = K_LEFTARROW; break;
+		case K_PAD0_DPAD_RIGHT: key = K_RIGHTARROW; break;
+		case K_PAD0_A: key = K_ENTER; break;
+		case K_PAD0_B: case K_PAD0_BACK: key = K_ESCAPE; break;
+		}
+	}
+#endif
 	if( down )
 		CL_KeyDownEvent( key, time );
 	else

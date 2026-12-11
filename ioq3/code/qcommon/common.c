@@ -2457,8 +2457,16 @@ void Com_ExecuteCfg(void)
 			if(Cvar_VariableIntegerValue("r_subdivisions") == 4)
 				Cvar_Set("r_subdivisions", "8");
 		}
-		Cvar_Get("com_riscosConfig", "2", CVAR_ARCHIVE);
-		Cvar_Set("com_riscosConfig", "2");
+		// 0.2.3: game pads on (they were off, and every config saved that)
+		if(Cvar_VariableIntegerValue("com_riscosConfig") < 3)
+		{
+			if(!Q_stricmp(Cvar_VariableString("in_joystick"), "0"))
+				Cvar_Set("in_joystick", "1");
+			if(!Q_stricmp(Cvar_VariableString("in_joystickUseAnalog"), "0"))
+				Cvar_Set("in_joystickUseAnalog", "1");
+		}
+		Cvar_Get("com_riscosConfig", "3", CVAR_ARCHIVE);
+		Cvar_Set("com_riscosConfig", "3");
 		Com_RISCOS_DrawingDefaults();
 #endif
 		Cbuf_ExecuteText(EXEC_NOW, "exec autoexec.cfg\n");

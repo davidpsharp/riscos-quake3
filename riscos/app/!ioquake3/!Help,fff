@@ -1,11 +1,15 @@
 ioquake3 for RISC OS
 ====================
-Version 0.2.2 (29 Nov 2026)
+Version 0.2.3 (12 Dec 2026)
 
 Quake III Arena's engine (ioquake3), for RISC OS 5 on a Raspberry Pi 2 or
 later (best on a Pi 4). With RISC3D (a Pi 4's GPU, or RoMac on a Mac) the
 GPU draws it at full size; without, the processor draws it with
 riscos-mesa's OpenGL at a low resolution scaled up to fill the screen.
+
+New in 0.2.3: USB game pads (Xbox, PlayStation and others), through
+Richard Walker's USBJoystick, which comes with the game. See Game pads,
+below.
 
 New in 0.2.2: OpenGL comes from Andy Youll's !MesaLibs (riscos-mesa
 20.3.5-26 or later) instead of being built in, so a newer !MesaLibs speeds
@@ -98,6 +102,17 @@ and smooth textures. The speed settings below are for drawing without
 one; settings saved for one way move to the other's defaults when that
 changes, except ones you've changed yourself.
 The mouse turns; the keys are Quake's (Setup > Controls to change them).
+
+Game pads
+---------
+Plug in a USB game pad before starting. Left stick moves, right stick
+looks, right trigger fires, left trigger zooms, the shoulder buttons (or
+the D-pad's left and right) change weapon, A jumps, B crouches, Y shows
+the scores. Start opens the menu; in the menus the D-pad moves, A chooses
+and B goes back. Setup > Controls changes any of them. The pad is read by
+USBJoystick (Richard Walker's module, in this application; a newer copy
+in !System is used instead). Set ioquake3$NoJoystick to anything to leave
+it out.
 
 Settings that matter for speed (in the console, or q3config.cfg):
 

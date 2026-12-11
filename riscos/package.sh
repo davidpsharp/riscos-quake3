@@ -27,6 +27,9 @@ cp build/launcher/Launcher,ff8 $A/
 mkdir -p $A/demoq3
 [ -f data/qbase/demoq3/zz-ioq3-vm.pk3 ] && cp data/qbase/demoq3/zz-ioq3-vm.pk3 $A/demoq3/
 cp $RISCOS_DEVKIT/LICENCES.txt "$A/Licences,fff" 2>/dev/null || true
+# USBJoystick (game pads), which !Run loads if !System hasn't it, and its licence
+cp riscos/usbjoystick/USBJoystick,ffa $A/
+{ printf '\n\nUSBJoystick 0.26 (Richard Walker, gitlab.riscosopen.org/rwalker/usbjoystick)\n\n'; cat riscos/usbjoystick/LICENSE; } >> "$A/Licences,fff"
 cp ioq3/COPYING.txt "$A/COPYING,fff"
 python3 $RCD_DIR/package/rozip.py $B/ioquake3-riscos-$V.zip -C $B/app "!ioquake3"
 rm -f $B/ioquake3-riscos.zip

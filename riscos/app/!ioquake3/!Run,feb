@@ -11,6 +11,10 @@ RMEnsure SharedUnixLibrary 1.16 Error ioquake3 needs SharedUnixLibrary 1.16 or l
 RMEnsure ARMEABISupport 1.03 IfThere System:Modules.ARMEABISupport Then RMLoad System:Modules.ARMEABISupport
 RMEnsure ARMEABISupport 1.03 Error ioquake3 needs ARMEABISupport 1.03 or later (from PackMan)
 RMEnsure PThreadTicker 0.03 RMLoad <ioquake3$Dir>.PThrTicker
+| Game pads: Richard Walker's USBJoystick, from !System if it's there, else the app's copy
+| (ioquake3$NoJoystick set: neither)
+If "<ioquake3$NoJoystick>"="" Then RMEnsure USBJoystick 0.26 IfThere System:Modules.USBJoystick Then RMLoad System:Modules.USBJoystick
+If "<ioquake3$NoJoystick>"="" Then RMEnsure USBJoystick 0.26 RMLoad <ioquake3$Dir>.USBJoystick
 
 | --- OpenGL: !RunImage is an ELF program that loads riscos-mesa's libraries
 | (OpenGL, EGL, GLU, the Pi 4 GPU library) from !MesaLibs, through !SharedLibs'

@@ -36,6 +36,22 @@ first time).
     click opens it (URI_Dispatch, else Message_URL, else
     `URLOpen_https`, else an error box with the address) and closes the
     menu.
+  - `10-riscos-joystick-driver.patch` (this port's; the new driver file is
+    under SDL's zlib licence, so it can go to riscos-mesa): a joystick driver,
+    `src/joystick/riscos/SDL_riscosjoystick.c`, on the Joystick module's slot
+    SWIs (Richard Walker's USBJoystick: `Joystick_Enumerate`, `DeviceInfo`,
+    `AxisInfo`, `AxisValues`). It looks for the module once a second while
+    it isn't there, and notices pads coming and going from Enumerate's
+    generation counter. Axes go in HID usage order and buttons in HID button
+    order, with the first hat or D-pad as hat 0: the order SDL's macOS
+    driver gives the same pads, so `SDL_gamecontrollerdb.h`'s macOS entries
+    are used on RISC OS too. Names come from `SDL_CreateJoystickName` and
+    GUIDs are SDL's USB form (bus 3, vendor, product, version). A pad with
+    no entry gets a mapping from its axis types and DirectInput's usual
+    button order. No rumble yet (USBJoystick has it only as * commands).
+    The module's own mouse and keyboard output (Joystick_Control, off
+    unless turned on in JoySetup) would come as well, so a game gets both.
+    Built by configure (autotools) only; CMake's file lists don't have it.
 
 To change a patch: build once, edit the file in
 `build/riscos-sdl2/SDL-release-2.26.0`, and make the patch again with `diff -u`

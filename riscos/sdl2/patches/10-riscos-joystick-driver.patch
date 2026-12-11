@@ -1,0 +1,657 @@
+RISC OS port, copyright David Sharp 2026 (the new driver file is under SDL's zlib licence)
+
+--- a/configure.ac
++++ b/configure.ac
+@@ -4592,6 +4592,12 @@ dnl BeOS support removed after SDL 2.0.1. Haiku still works.  --ryan.
+             SUMMARY_audio="${SUMMARY_audio} riscos"
+             have_audio=yes
+         fi
++        # 2026: joysticks through the Joystick module's slot SWIs (USBJoystick)
++        if test x$enable_joystick = xyes; then
++            AC_DEFINE(SDL_JOYSTICK_RISCOS, 1, [ ])
++            SOURCES="$SOURCES $srcdir/src/joystick/riscos/*.c"
++            have_joystick=yes
++        fi
+         # Set up files for the video library
+         if test x$enable_video = xyes; then
+             AC_DEFINE(SDL_VIDEO_DRIVER_RISCOS, 1, [ ])
+--- a/include/SDL_config.h.cmake
++++ b/include/SDL_config.h.cmake
+@@ -338,6 +338,7 @@
+ #cmakedefine SDL_INPUT_WSCONS @SDL_INPUT_WSCONS@
+ #cmakedefine SDL_JOYSTICK_ANDROID @SDL_JOYSTICK_ANDROID@
+ #cmakedefine SDL_JOYSTICK_HAIKU @SDL_JOYSTICK_HAIKU@
++#cmakedefine SDL_JOYSTICK_RISCOS @SDL_JOYSTICK_RISCOS@
+ #cmakedefine SDL_JOYSTICK_WGI @SDL_JOYSTICK_WGI@
+ #cmakedefine SDL_JOYSTICK_DINPUT @SDL_JOYSTICK_DINPUT@
+ #cmakedefine SDL_JOYSTICK_XINPUT @SDL_JOYSTICK_XINPUT@
+--- a/include/SDL_config.h.in
++++ b/include/SDL_config.h.in
+@@ -322,6 +322,7 @@
+ #undef SDL_INPUT_LINUXKD
+ #undef SDL_INPUT_WSCONS
+ #undef SDL_JOYSTICK_HAIKU
++#undef SDL_JOYSTICK_RISCOS
+ #undef SDL_JOYSTICK_DINPUT
+ #undef SDL_JOYSTICK_WGI
+ #undef SDL_JOYSTICK_XINPUT
+--- a/src/joystick/SDL_gamecontrollerdb.h
++++ b/src/joystick/SDL_gamecontrollerdb.h
+@@ -366,7 +366,8 @@ static const char *s_ControllerMappings[] = {
+     "030000004f04000003d0000000000000,run'n'drive,a:b1,b:b2,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b7,leftshoulder:a3,leftstick:b10,lefttrigger:b4,leftx:a0,lefty:a1,rightshoulder:a4,rightstick:b11,righttrigger:b5,rightx:a2,righty:a5,start:b9,x:b0,y:b3,",
+     "03000000101c0000171c000000000000,uRage Gamepad,a:b2,b:b1,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,leftstick:b10,lefttrigger:b6,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b11,righttrigger:b7,rightx:a2,righty:a3,start:b9,x:b3,y:b0,",
+ #endif
+-#if defined(__MACOSX__)
++/* RISC OS: its driver gives HID devices the order the macOS one does */
++#if defined(__MACOSX__) || defined(SDL_JOYSTICK_RISCOS)
+     "03000000c82d00000090000001000000,8BitDo FC30 Pro,a:b0,b:b1,back:b10,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b6,leftstick:b13,lefttrigger:a4,leftx:a0,lefty:a1,rightshoulder:b7,rightstick:b14,righttrigger:a5,rightx:a2,righty:a3,start:b11,x:b3,y:b4,hint:SDL_GAMECONTROLLER_USE_BUTTON_LABELS:=1,",
+     "03000000c82d00000090000001000000,8BitDo FC30 Pro,a:b1,b:b0,back:b10,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b6,leftstick:b13,lefttrigger:a4,leftx:a0,lefty:a1,rightshoulder:b7,rightstick:b14,righttrigger:a5,rightx:a2,righty:a3,start:b11,x:b4,y:b3,hint:!SDL_GAMECONTROLLER_USE_BUTTON_LABELS:=1,",
+     "03000000c82d00001038000000010000,8BitDo FC30 Pro,a:b0,b:b1,back:b10,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b6,leftstick:b13,lefttrigger:a5,leftx:a0,lefty:a1,rightshoulder:b7,rightstick:b14,righttrigger:a4,rightx:a2,righty:a3,start:b11,x:b3,y:b4,hint:SDL_GAMECONTROLLER_USE_BUTTON_LABELS:=1,",
+--- a/src/joystick/SDL_joystick.c
++++ b/src/joystick/SDL_joystick.c
+@@ -85,6 +85,9 @@ static SDL_JoystickDriver *SDL_joystick_drivers[] = {
+ #ifdef SDL_JOYSTICK_HAIKU
+     &SDL_HAIKU_JoystickDriver,
+ #endif
++#ifdef SDL_JOYSTICK_RISCOS
++    &SDL_RISCOS_JoystickDriver,
++#endif
+ #ifdef SDL_JOYSTICK_USBHID /* !!! FIXME: "USBHID" is a generic name, and doubly-confusing with HIDAPI next to it. This is the *BSD interface, rename this. */
+     &SDL_BSD_JoystickDriver,
+ #endif
+--- a/src/joystick/SDL_sysjoystick.h
++++ b/src/joystick/SDL_sysjoystick.h
+@@ -240,6 +240,7 @@ extern SDL_JoystickDriver SDL_DARWIN_JoystickDriver;
+ extern SDL_JoystickDriver SDL_DUMMY_JoystickDriver;
+ extern SDL_JoystickDriver SDL_EMSCRIPTEN_JoystickDriver;
+ extern SDL_JoystickDriver SDL_HAIKU_JoystickDriver;
++extern SDL_JoystickDriver SDL_RISCOS_JoystickDriver;
+ extern SDL_JoystickDriver SDL_HIDAPI_JoystickDriver;
+ extern SDL_JoystickDriver SDL_RAWINPUT_JoystickDriver;
+ extern SDL_JoystickDriver SDL_IOS_JoystickDriver;
+--- /dev/null
++++ b/src/joystick/riscos/SDL_riscosjoystick.c
+@@ -0,0 +1,583 @@
++/*
++  Simple DirectMedia Layer
++  Copyright (C) 1997-2025 Sam Lantinga <slouken@libsdl.org>
++  RISC OS joystick driver: copyright David Sharp 2026
++
++  This software is provided 'as-is', without any express or implied
++  warranty.  In no event will the authors be held liable for any damages
++  arising from the use of this software.
++
++  Permission is granted to anyone to use this software for any purpose,
++  including commercial applications, and to alter it and redistribute it
++  freely, subject to the following restrictions:
++
++  1. The origin of this software must not be misrepresented; you must not
++     claim that you wrote the original software. If you use this software
++     in a product, an acknowledgment in the product documentation would be
++     appreciated but is not required.
++  2. Altered source versions must be plainly marked as such, and must not be
++     misrepresented as being the original software.
++  3. This notice may not be removed or altered from any source distribution.
++*/
++#include "../../SDL_internal.h"
++
++#ifdef SDL_JOYSTICK_RISCOS
++
++/* Joysticks and game pads through the Joystick module's slot SWIs, as
++   Richard Walker's USBJoystick provides them (doc.APIs section 5 in its
++   source): a USB HID pad on a Raspberry Pi, or (through the same module) a
++   host's pad under an emulator. Without the module there are no joysticks,
++   and it is looked for again once a second.
++
++   Axes are given in HID usage order (X, Y, Z, Rx, Ry, Rz, Slider, Dial,
++   Wheel) and buttons in HID button order, with the first hat or D-pad as
++   SDL hat 0: the order SDL's macOS (IOKit) driver gives the same devices,
++   so the macOS entries in SDL's controller database fit them too. A pad
++   with no entry gets a mapping from its axis types and the usual
++   DirectInput button order. */
++
++#include <kernel.h>
++
++#include "SDL_events.h"
++#include "SDL_joystick.h"
++#include "SDL_timer.h"
++#include "../SDL_sysjoystick.h"
++#include "../SDL_joystick_c.h"
++
++#define Joystick_Enumerate  0x43F44
++#define Joystick_DeviceInfo 0x43F45
++#define Joystick_AxisInfo   0x43F46
++#define Joystick_AxisValues 0x43F47
++
++/* Joystick_AxisInfo's types */
++#define Joystick_Axis_HatX  1
++#define Joystick_Axis_HatY  2
++#define Joystick_Axis_DPadX 3
++#define Joystick_Axis_DPadY 4
++#define Joystick_Axis_X     5
++#define Joystick_Axis_Y     6
++#define Joystick_Axis_Z     7
++#define Joystick_Axis_RX    8
++#define Joystick_Axis_RY    9
++#define Joystick_Axis_RZ    10
++
++/* The module's records (its h.Joystick); new fields only ever go at the end */
++typedef struct
++{
++    Uint32 size;
++    const char *manufacturer;
++    const char *product;
++    const char *serial;
++    Uint32 vendor_id;
++    Uint32 product_id;
++    Uint32 num_axes;
++    Uint32 num_buttons;
++    Uint32 num_hats;
++    Uint32 capabilities;
++    Uint8 guid[16];             /* bytes 12 and 13: the device's version */
++    Sint32 legacy_stick_number;
++} RISCOS_DeviceInfo;
++
++typedef struct
++{
++    Uint32 hid_usage_page;
++    Uint32 hid_usage;
++    Uint32 type;
++    const char *name;
++    Sint32 min, mid, max;
++    int is_digital;
++} RISCOS_AxisInfo;
++
++#define MAX_SLOTS 32            /* Joystick_Enumerate's mask */
++#define MAX_AXES  16
++
++typedef struct
++{
++    SDL_bool present;
++    SDL_JoystickID instance_id;
++    Uint16 vendor, product, version;
++    char *name;
++    SDL_JoystickGUID guid;
++} RISCOS_Device;
++
++static RISCOS_Device riscos_devices[MAX_SLOTS];
++static int riscos_generation = -1;  /* -1: not read yet (or no module) */
++static Uint32 riscos_next_look;     /* when to look for the module again */
++
++struct joystick_hwdata
++{
++    int slot;
++    int naxes;
++    int axis[MAX_AXES];         /* SDL axis -> the module's axis index */
++    Sint32 min[MAX_AXES], max[MAX_AXES];
++    int hat_x, hat_y;           /* the module's axis indices, or -1 */
++    int nbuttons;
++};
++
++static _kernel_oserror *RISCOS_DeviceInfoForSlot(int slot, const RISCOS_DeviceInfo **info)
++{
++    _kernel_swi_regs r;
++    _kernel_oserror *e;
++
++    r.r[0] = slot;
++    e = _kernel_swi(Joystick_DeviceInfo, &r, &r);
++    if (!e) {
++        *info = (const RISCOS_DeviceInfo *)r.r[2];
++    }
++    return e;
++}
++
++static void RISCOS_RemoveDevice(int slot)
++{
++    RISCOS_Device *device = &riscos_devices[slot];
++
++    if (device->present) {
++        device->present = SDL_FALSE;
++        SDL_free(device->name);
++        device->name = NULL;
++        SDL_PrivateJoystickRemoved(device->instance_id);
++    }
++}
++
++static void RISCOS_JoystickDetect(void)
++{
++    _kernel_swi_regs r;
++    Uint32 mask;
++    int slot;
++
++    if (riscos_generation < 0 && !SDL_TICKS_PASSED(SDL_GetTicks(), riscos_next_look)) {
++        return;
++    }
++    if (_kernel_swi(Joystick_Enumerate, &r, &r)) {
++        /* No Joystick module (or one without the slot SWIs) */
++        for (slot = 0; slot < MAX_SLOTS; slot++) {
++            RISCOS_RemoveDevice(slot);
++        }
++        riscos_generation = -1;
++        riscos_next_look = SDL_GetTicks() + 1000;
++        return;
++    }
++    if (r.r[1] == riscos_generation) {
++        return;
++    }
++    riscos_generation = r.r[1];
++    mask = (Uint32)r.r[0];
++
++    for (slot = 0; slot < MAX_SLOTS; slot++) {
++        RISCOS_Device *device = &riscos_devices[slot];
++        const RISCOS_DeviceInfo *info = NULL;
++        Uint16 version;
++
++        if (!(mask & (1u << slot)) || RISCOS_DeviceInfoForSlot(slot, &info)) {
++            RISCOS_RemoveDevice(slot);
++            continue;
++        }
++        version = info->guid[12] | (info->guid[13] << 8);
++        if (device->present) {
++            if (device->vendor == info->vendor_id && device->product == info->product_id &&
++                device->version == version) {
++                continue;   /* the same device as before */
++            }
++            RISCOS_RemoveDevice(slot);  /* another one in its slot */
++        }
++
++        device->vendor = (Uint16)info->vendor_id;
++        device->product = (Uint16)info->product_id;
++        device->version = version;
++        device->name = SDL_CreateJoystickName(device->vendor, device->product,
++                                              info->manufacturer, info->product);
++        if (!device->name) {
++            continue;
++        }
++        device->guid = SDL_CreateJoystickGUID(SDL_HARDWARE_BUS_USB, device->vendor, device->product,
++                                              device->version, info->manufacturer, info->product, 0, 0);
++        device->instance_id = SDL_GetNextJoystickInstanceID();
++        device->present = SDL_TRUE;
++        SDL_PrivateJoystickAdded(device->instance_id);
++    }
++}
++
++static int RISCOS_JoystickInit(void)
++{
++    riscos_generation = -1;
++    riscos_next_look = SDL_GetTicks();
++    RISCOS_JoystickDetect();
++    return 0;
++}
++
++/* The device_index'th device present, in slot order */
++static RISCOS_Device *RISCOS_GetDevice(int device_index, int *slot)
++{
++    int i;
++
++    for (i = 0; i < MAX_SLOTS; i++) {
++        if (riscos_devices[i].present && device_index-- == 0) {
++            if (slot) {
++                *slot = i;
++            }
++            return &riscos_devices[i];
++        }
++    }
++    return NULL;
++}
++
++static int RISCOS_JoystickGetCount(void)
++{
++    int i, count = 0;
++
++    for (i = 0; i < MAX_SLOTS; i++) {
++        if (riscos_devices[i].present) {
++            count++;
++        }
++    }
++    return count;
++}
++
++static const char *RISCOS_JoystickGetDeviceName(int device_index)
++{
++    RISCOS_Device *device = RISCOS_GetDevice(device_index, NULL);
++    return device ? device->name : NULL;
++}
++
++static const char *RISCOS_JoystickGetDevicePath(int device_index)
++{
++    return NULL;
++}
++
++static int RISCOS_JoystickGetDeviceSteamVirtualGamepadSlot(int device_index)
++{
++    return -1;
++}
++
++static int RISCOS_JoystickGetDevicePlayerIndex(int device_index)
++{
++    return -1;
++}
++
++static void RISCOS_JoystickSetDevicePlayerIndex(int device_index, int player_index)
++{
++}
++
++static SDL_JoystickGUID RISCOS_JoystickGetDeviceGUID(int device_index)
++{
++    RISCOS_Device *device = RISCOS_GetDevice(device_index, NULL);
++    SDL_JoystickGUID guid;
++
++    if (device) {
++        return device->guid;
++    }
++    SDL_zero(guid);
++    return guid;
++}
++
++static SDL_JoystickID RISCOS_JoystickGetDeviceInstanceID(int device_index)
++{
++    RISCOS_Device *device = RISCOS_GetDevice(device_index, NULL);
++    return device ? device->instance_id : -1;
++}
++
++/* Reads a slot's axes: the analogue ones in HID usage order, and the first
++   hat or D-pad (two digital axes). Returns the number of analogue axes. */
++static int RISCOS_ReadAxes(int slot, struct joystick_hwdata *hw, Uint32 *types)
++{
++    _kernel_swi_regs r;
++    const Uint8 *records;
++    int size, count, i, j, hat_x = -1, hat_y = -1, dpad_x = -1, dpad_y = -1;
++    Uint32 key[MAX_AXES];
++
++    hw->naxes = 0;
++    r.r[0] = slot;
++    if (_kernel_swi(Joystick_AxisInfo, &r, &r)) {
++        return 0;
++    }
++    size = r.r[1];
++    count = r.r[2];
++    records = (const Uint8 *)r.r[3];
++
++    for (i = 0; i < count; i++) {
++        const RISCOS_AxisInfo *axis = (const RISCOS_AxisInfo *)(records + i * size);
++
++        if (axis->is_digital) {
++            if (axis->type == Joystick_Axis_HatX && hat_x < 0) {
++                hat_x = i;
++            } else if (axis->type == Joystick_Axis_HatY && hat_y < 0) {
++                hat_y = i;
++            } else if (axis->type == Joystick_Axis_DPadX && dpad_x < 0) {
++                dpad_x = i;
++            } else if (axis->type == Joystick_Axis_DPadY && dpad_y < 0) {
++                dpad_y = i;
++            }
++            continue;
++        }
++        if (hw->naxes == MAX_AXES || axis->max <= axis->min) {
++            continue;
++        }
++        /* insertion sort by usage page and usage, keeping the module's order
++           for equal ones */
++        key[hw->naxes] = (axis->hid_usage_page << 16) | (axis->hid_usage & 0xFFFF);
++        for (j = hw->naxes; j > 0 && key[j - 1] > key[hw->naxes]; j--) {
++        }
++        SDL_memmove(&hw->axis[j + 1], &hw->axis[j], (hw->naxes - j) * sizeof(hw->axis[0]));
++        SDL_memmove(&hw->min[j + 1], &hw->min[j], (hw->naxes - j) * sizeof(hw->min[0]));
++        SDL_memmove(&hw->max[j + 1], &hw->max[j], (hw->naxes - j) * sizeof(hw->max[0]));
++        if (types) {
++            SDL_memmove(&types[j + 1], &types[j], (hw->naxes - j) * sizeof(types[0]));
++            types[j] = axis->type;
++        }
++        {
++            Uint32 k = key[hw->naxes];
++            SDL_memmove(&key[j + 1], &key[j], (hw->naxes - j) * sizeof(key[0]));
++            key[j] = k;
++        }
++        hw->axis[j] = i;
++        hw->min[j] = axis->min;
++        hw->max[j] = axis->max;
++        hw->naxes++;
++    }
++
++    if (hat_x >= 0 && hat_y >= 0) {
++        hw->hat_x = hat_x;
++        hw->hat_y = hat_y;
++    } else if (dpad_x >= 0 && dpad_y >= 0) {
++        hw->hat_x = dpad_x;
++        hw->hat_y = dpad_y;
++    } else {
++        hw->hat_x = hw->hat_y = -1;
++    }
++    return hw->naxes;
++}
++
++static int RISCOS_JoystickOpen(SDL_Joystick *joystick, int device_index)
++{
++    const RISCOS_DeviceInfo *info;
++    struct joystick_hwdata *hw;
++    RISCOS_Device *device;
++    int slot;
++
++    device = RISCOS_GetDevice(device_index, &slot);
++    if (!device || RISCOS_DeviceInfoForSlot(slot, &info)) {
++        return SDL_SetError("No such joystick");
++    }
++    hw = (struct joystick_hwdata *)SDL_calloc(1, sizeof(*hw));
++    if (!hw) {
++        return SDL_OutOfMemory();
++    }
++    hw->slot = slot;
++    RISCOS_ReadAxes(slot, hw, NULL);
++    hw->nbuttons = SDL_min(info->num_buttons, 32);
++
++    joystick->hwdata = hw;
++    joystick->instance_id = device->instance_id;
++    joystick->naxes = hw->naxes;
++    joystick->nbuttons = hw->nbuttons;
++    joystick->nhats = hw->hat_x >= 0 ? 1 : 0;
++    return 0;
++}
++
++static int RISCOS_JoystickRumble(SDL_Joystick *joystick, Uint16 low_frequency_rumble, Uint16 high_frequency_rumble)
++{
++    return SDL_Unsupported();
++}
++
++static int RISCOS_JoystickRumbleTriggers(SDL_Joystick *joystick, Uint16 left_rumble, Uint16 right_rumble)
++{
++    return SDL_Unsupported();
++}
++
++static Uint32 RISCOS_JoystickGetCapabilities(SDL_Joystick *joystick)
++{
++    return 0;
++}
++
++static int RISCOS_JoystickSetLED(SDL_Joystick *joystick, Uint8 red, Uint8 green, Uint8 blue)
++{
++    return SDL_Unsupported();
++}
++
++static int RISCOS_JoystickSendEffect(SDL_Joystick *joystick, const void *data, int size)
++{
++    return SDL_Unsupported();
++}
++
++static int RISCOS_JoystickSetSensorsEnabled(SDL_Joystick *joystick, SDL_bool enabled)
++{
++    return SDL_Unsupported();
++}
++
++static void RISCOS_JoystickUpdate(SDL_Joystick *joystick)
++{
++    struct joystick_hwdata *hw = joystick->hwdata;
++    _kernel_swi_regs r;
++    const Sint32 *values;
++    Uint32 buttons;
++    int i, count;
++
++    if (!hw) {
++        return;
++    }
++    r.r[0] = hw->slot;
++    if (_kernel_swi(Joystick_AxisValues, &r, &r)) {
++        return;     /* gone: Detect sees that */
++    }
++    count = r.r[2];
++    values = (const Sint32 *)r.r[3];
++    buttons = (Uint32)r.r[4];
++
++    for (i = 0; i < hw->naxes; i++) {
++        Sint64 v;
++
++        if (hw->axis[i] >= count) {
++            continue;
++        }
++        v = values[hw->axis[i]];
++        v = (v - hw->min[i]) * 65535 / (hw->max[i] - hw->min[i]) - 32768;
++        SDL_PrivateJoystickAxis(joystick, i, (Sint16)SDL_clamp(v, SDL_JOYSTICK_AXIS_MIN, SDL_JOYSTICK_AXIS_MAX));
++    }
++    for (i = 0; i < hw->nbuttons; i++) {
++        SDL_PrivateJoystickButton(joystick, i, (buttons >> i) & 1 ? SDL_PRESSED : SDL_RELEASED);
++    }
++    if (hw->hat_x >= 0 && hw->hat_x < count && hw->hat_y < count) {
++        Sint32 x = values[hw->hat_x], y = values[hw->hat_y];
++        Uint8 hat = SDL_HAT_CENTERED;
++
++        if (x < 0) {
++            hat |= SDL_HAT_LEFT;
++        } else if (x > 0) {
++            hat |= SDL_HAT_RIGHT;
++        }
++        if (y < 0) {
++            hat |= SDL_HAT_UP;
++        } else if (y > 0) {
++            hat |= SDL_HAT_DOWN;
++        }
++        SDL_PrivateJoystickHat(joystick, 0, hat);
++    }
++}
++
++static void RISCOS_JoystickClose(SDL_Joystick *joystick)
++{
++    SDL_free(joystick->hwdata);
++    joystick->hwdata = NULL;
++}
++
++static void RISCOS_JoystickQuit(void)
++{
++    int slot;
++
++    for (slot = 0; slot < MAX_SLOTS; slot++) {
++        SDL_free(riscos_devices[slot].name);
++    }
++    SDL_zeroa(riscos_devices);
++    riscos_generation = -1;
++}
++
++static void RISCOS_MapButton(SDL_InputMapping *mapping, int button, int nbuttons)
++{
++    if (button < nbuttons) {
++        mapping->kind = EMappingKind_Button;
++        mapping->target = (Uint8)button;
++    }
++}
++
++static void RISCOS_MapAxis(SDL_InputMapping *mapping, int axis)
++{
++    if (axis >= 0) {
++        mapping->kind = EMappingKind_Axis;
++        mapping->target = (Uint8)axis;
++    }
++}
++
++/* For a pad SDL's database doesn't know: the sticks from the axis types,
++   and the buttons in DirectInput's usual order (1-4 the face buttons, then
++   L1, R1, L2, R2, Select, Start, L3, R3). */
++static SDL_bool RISCOS_JoystickGetGamepadMapping(int device_index, SDL_GamepadMapping *out)
++{
++    const RISCOS_DeviceInfo *info;
++    struct joystick_hwdata hw;
++    Uint32 types[MAX_AXES];
++    int slot, i, nbuttons, x = -1, y = -1, z = -1, rx = -1, ry = -1, rz = -1;
++
++    if (!RISCOS_GetDevice(device_index, &slot) || RISCOS_DeviceInfoForSlot(slot, &info)) {
++        return SDL_FALSE;
++    }
++    nbuttons = SDL_min(info->num_buttons, 32);
++    RISCOS_ReadAxes(slot, &hw, types);
++    for (i = 0; i < hw.naxes; i++) {
++        int *which = types[i] == Joystick_Axis_X ? &x : types[i] == Joystick_Axis_Y ? &y :
++                     types[i] == Joystick_Axis_Z ? &z : types[i] == Joystick_Axis_RX ? &rx :
++                     types[i] == Joystick_Axis_RY ? &ry : types[i] == Joystick_Axis_RZ ? &rz : NULL;
++        if (which && *which < 0) {
++            *which = i;
++        }
++    }
++    if (x < 0 || y < 0 || nbuttons < 4) {
++        return SDL_FALSE;   /* not much of a game pad */
++    }
++
++    RISCOS_MapButton(&out->a, 0, nbuttons);
++    RISCOS_MapButton(&out->b, 1, nbuttons);
++    RISCOS_MapButton(&out->x, 2, nbuttons);
++    RISCOS_MapButton(&out->y, 3, nbuttons);
++    RISCOS_MapButton(&out->leftshoulder, 4, nbuttons);
++    RISCOS_MapButton(&out->rightshoulder, 5, nbuttons);
++    RISCOS_MapButton(&out->back, 8, nbuttons);
++    RISCOS_MapButton(&out->start, 9, nbuttons);
++    RISCOS_MapButton(&out->leftstick, 10, nbuttons);
++    RISCOS_MapButton(&out->rightstick, 11, nbuttons);
++
++    RISCOS_MapAxis(&out->leftx, x);
++    RISCOS_MapAxis(&out->lefty, y);
++    if (z >= 0 && rz >= 0 && (rx < 0 || ry < 0)) {
++        /* the right stick on Z and Rz, as most DirectInput pads have it */
++        RISCOS_MapAxis(&out->rightx, z);
++        RISCOS_MapAxis(&out->righty, rz);
++        RISCOS_MapButton(&out->lefttrigger, 6, nbuttons);
++        RISCOS_MapButton(&out->righttrigger, 7, nbuttons);
++    } else {
++        RISCOS_MapAxis(&out->rightx, rx);
++        RISCOS_MapAxis(&out->righty, ry);
++        if (z >= 0 && rz >= 0) {
++            RISCOS_MapAxis(&out->lefttrigger, z);
++            RISCOS_MapAxis(&out->righttrigger, rz);
++        } else {
++            RISCOS_MapButton(&out->lefttrigger, 6, nbuttons);
++            RISCOS_MapButton(&out->righttrigger, 7, nbuttons);
++        }
++    }
++    if (hw.hat_x >= 0) {
++        out->dpup.kind = out->dpdown.kind = out->dpleft.kind = out->dpright.kind = EMappingKind_Hat;
++        out->dpup.target = SDL_HAT_UP;
++        out->dpdown.target = SDL_HAT_DOWN;
++        out->dpleft.target = SDL_HAT_LEFT;
++        out->dpright.target = SDL_HAT_RIGHT;
++    }
++    return SDL_TRUE;
++}
++
++SDL_JoystickDriver SDL_RISCOS_JoystickDriver = {
++    RISCOS_JoystickInit,
++    RISCOS_JoystickGetCount,
++    RISCOS_JoystickDetect,
++    RISCOS_JoystickGetDeviceName,
++    RISCOS_JoystickGetDevicePath,
++    RISCOS_JoystickGetDeviceSteamVirtualGamepadSlot,
++    RISCOS_JoystickGetDevicePlayerIndex,
++    RISCOS_JoystickSetDevicePlayerIndex,
++    RISCOS_JoystickGetDeviceGUID,
++    RISCOS_JoystickGetDeviceInstanceID,
++    RISCOS_JoystickOpen,
++    RISCOS_JoystickRumble,
++    RISCOS_JoystickRumbleTriggers,
++    RISCOS_JoystickGetCapabilities,
++    RISCOS_JoystickSetLED,
++    RISCOS_JoystickSendEffect,
++    RISCOS_JoystickSetSensorsEnabled,
++    RISCOS_JoystickUpdate,
++    RISCOS_JoystickClose,
++    RISCOS_JoystickQuit,
++    RISCOS_JoystickGetGamepadMapping
++};
++
++#endif /* SDL_JOYSTICK_RISCOS */
++
++/* vi: set ts=4 sw=4 expandtab: */
