@@ -1,15 +1,15 @@
-# SDL 2.26 for the RISC OS port
+# SDL 2.32 for the RISC OS port
 
-ioquake3 links SDL 2.26.0 with riscos-mesa's RISC OS drivers, built here from
+ioquake3 links SDL 2.32.10 with riscos-mesa's RISC OS drivers, built here from
 source so the port can carry fixes riscos-mesa doesn't have yet (the same
 arrangement as the DevilutionX port, whose build and first two patches these
 are):
 
 ```sh
-riscos/sdk.sh riscos/sdl2/build.sh   # build/riscos-sdl2/stage
+riscos/sdk.sh riscos/sdl2/build.sh   # build/riscos-sdl2-r3d/stage
 ```
 
-`riscos/cmake/SDL2` then uses `build/riscos-sdl2/stage` instead of the devkit's
+`riscos/cmake/SDL2` then uses `build/riscos-sdl2-r3d/stage` instead of the devkit's
 `libSDL2.a` (configure the game's build directory again after building SDL the
 first time).
 
@@ -54,6 +54,6 @@ first time).
     Built by configure (autotools) only; CMake's file lists don't have it.
 
 To change a patch: build once, edit the file in
-`build/riscos-sdl2/SDL-release-2.26.0`, and make the patch again with `diff -u`
+`build/riscos-sdl2-r3d/SDL-release-2.32.10`, and make the patch again with `diff -u`
 against the file as the overlay and the earlier patches leave it (paths
 `a/src/...` and `b/src/...`).
