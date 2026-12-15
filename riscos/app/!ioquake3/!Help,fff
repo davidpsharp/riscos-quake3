@@ -1,11 +1,20 @@
 ioquake3 for RISC OS
 ====================
-Version 0.2.6 (14 Dec 2026)
+Version 0.2.9 (15 Dec 2026)
 
 Quake III Arena's engine (ioquake3), for RISC OS 5 on a Raspberry Pi 2 or
 later (best on a Pi 4). With RISC3D (a Pi 4's GPU, or RoMac on a Mac) the
 GPU draws it at full size; without, the processor draws it with
 riscos-mesa's OpenGL at a low resolution scaled up to fill the screen.
+
+New in 0.2.9: a wider dead zone on the pad's sticks (joy_threshold
+0.32, was 0.15), so looking round is less twitchy. Setup > Controls >
+Joystick threshold changes it.
+
+New in 0.2.8: a Google Stadia Controller's triggers work.
+
+New in 0.2.7: *Set RISCOSPads$Debug 1 before starting logs what each game
+pad reports to the stderr file in this application.
 
 New in 0.2.6: in a window, the menus let go of the mouse. Over the
 window Quake's own pointer follows the mouse; move off the window and the

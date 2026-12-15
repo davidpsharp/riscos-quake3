@@ -1467,12 +1467,22 @@ void IN_Init( void *windowData )
 	in_nograb = Cvar_Get( "in_nograb", "0", CVAR_ARCHIVE );
 
 #ifdef __riscos__
-	// USBJoystick's game pads, through our SDL's driver (sdl2 patch 10)
+	// USBJoystick's game pads, through riscos/riscospads
 	in_joystick = Cvar_Get( "in_joystick", "1", CVAR_ARCHIVE|CVAR_LATCH );
+	// A wider dead zone than Quake's 0.15, which made looking with the right
+	// stick twitchy (David's choice on a Pi 4 with a Stadia pad, 0.2.9). A
+	// config saved with the old default moves to the new one, once.
+	in_joystickThreshold = Cvar_Get( "joy_threshold", "0.32125", CVAR_ARCHIVE );
+	if( Cvar_Get( "in_riscosJoyDefaults", "0", CVAR_ARCHIVE )->integer < 1 )
+	{
+		if( in_joystickThreshold->value == 0.15f )
+			Cvar_Set( "joy_threshold", "0.32125" );
+		Cvar_Set( "in_riscosJoyDefaults", "1" );
+	}
 #else
 	in_joystick = Cvar_Get( "in_joystick", "0", CVAR_ARCHIVE|CVAR_LATCH );
-#endif
 	in_joystickThreshold = Cvar_Get( "joy_threshold", "0.15", CVAR_ARCHIVE );
+#endif
 
 #if defined(PROTOCOL_HANDLER) && defined(__APPLE__)
 	SDL_EventState( SDL_DROPFILE, SDL_ENABLE );
