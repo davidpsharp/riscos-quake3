@@ -1,19 +1,23 @@
 # ioquake3 for RISC OS
 
-Version 0.2.1 (27 Nov 2026). New since 0.2.0: Alt+Enter switches between full screen and
-a window, and the Info window has a Website link. New in 0.2.0: it draws on the GPU
-through RISC3D (0.22 or later; a Pi 4's V3D, or RoMac on a Mac) when there's a driver,
-and in software when there isn't; and the full game from Steam has been tested.
+Version 0.2.13 (15 Dec 2026). New since 0.2.2: USB game pads (through Richard Walker's
+USBJoystick, which comes with the game), smooth play in a window (every frame drawn reaches
+the screen), Andy Youll's shared SDL from !MesaLibs (so it needs !MesaLibs 20.3.5-28 or
+later), the mouse let go in a window's menus with Quake's own pointer over the window, and
+the version in the window's title bar.
 
 A port of [ioquake3](https://github.com/ioquake/ioq3) (Quake III Arena's engine)
-to RISC OS 5 on ARMv7 (Raspberry Pi 2 and later; tuned for the Pi 4), drawing with
-[riscos-mesa](https://github.com/adyoull/riscos-mesa)'s software OpenGL through SDL2.
+to RISC OS 5 on ARMv7 (Raspberry Pi 2 and later; tuned for the Pi 4). It draws with
+[riscos-mesa](https://github.com/adyoull/riscos-mesa)'s OpenGL from !MesaLibs: on the GPU
+through RISC3D (a Pi 4's V3D, or RoMac on a Mac) when there's a driver, and in software
+when there isn't.
 
-It plays: the Quake III Arena demo runs from its own menus, full screen or in a
-window (Alt+Enter switches), with
-mouse and keyboard, bots, and the internet server browser. On a Pi 4 a bot match
-runs at about 30 to 35 frames a second, drawing 480x300 and scaled up to the
-screen by the Pi's display hardware.
+It plays: the Quake III Arena demo, the full game (Steam or GOG) and OpenArena run from
+their own menus, full screen or in a window (Alt+Enter switches), with mouse and keyboard
+or a USB pad, bots, LAN play and the internet server browser. On a Pi 4's GPU the
+benchmark bot match runs at about 37 frames a second full screen at 1680x1050 with
+ioquake3's full quality settings, 77 in a 960x720 window and 145 in a 480x300 one
+([Performance](#performance)). A Pi 3 draws in software at about 20.
 
 Home page: https://davidsharp.com/riscos/quake3/
 
@@ -36,8 +40,9 @@ Contact (questions, bug reports): https://davidsharp.com/contact/, or raise an
 - `ioq3/`: ioquake3 at upstream commit 87a99d1, with the RISC OS changes
   (all under `__riscos__` or `if(RISCOS)`).
 - `riscos/`: the cross-build (Docker image `q3-riscos-r3d`: riscos-crossdev 1.11 with
-  riscos-mesa's 20.3.5-23 devkit),
-  the application (`app/!ioquake3`), and the benchmark and profiling tools.
+  riscos-mesa's 20.3.5-28 devkit),
+  the application (`app/!ioquake3`), the benchmark and profiling tools, and
+  `riscospads/`, an add-on that gives any SDL 2 program USB pads (its own README).
 
 RISC OS port, copyright David Sharp 2026: the files under `riscos/` (except
 `riscos/sdl2/overlay`, riscos-mesa's) and the new files `ioq3/code/qcommon/riscos_gpu.h` and
@@ -49,14 +54,17 @@ License version 2 (`ioq3/COPYING.txt`).
 
 ```sh
 docker build --platform linux/amd64 -t q3-riscos-r3d riscos/docker
-riscos/sdk.sh riscos/sdl2/build.sh # SDL with this port's patches (build/riscos-sdl2-r3d/stage)
 riscos/sdk.sh riscos/build.sh      # build/riscos-r3d/RelWithDebInfo/ioquake3 (ELF, with symbols)
 riscos/sdk.sh riscos/package.sh    # build/riscos-r3d/app/!ioquake3 and build/riscos-r3d/ioquake3-riscos-VERSION.zip
 ```
 
-The game links the devkit's libOSMesa (software) and libMesaGPU (the Pi 4's GPU).
-`riscos/mesa/build.sh` builds a faster software libOSMesa with this port's patches,
-but only for the older 20.3.5-16 devkit (v0.1.2); it isn't brought forward to -23 yet.
+The game is a mixed program: UnixLib, OpenAL and the game are linked in, and
+riscos-mesa's OpenGL (libOSMesa, libEGL, libMesaGPU) and SDL 2.32 are the shared
+libraries in !MesaLibs, loaded through !SharedLibs (`riscos/toolchain.cmake`,
+`riscos/cmake/SDL2`). So a newer !MesaLibs reaches the game without a new build.
+`riscos/sdl2` is this port's own SDL from before 0.2.5, kept for reference: Andy has
+taken its fixes into his. `riscos/mesa/build.sh` built a faster software libOSMesa for the
+older 20.3.5-16 devkit (v0.1.2); it isn't used now.
 
 The game code runs as QVM bytecode (through ioquake3's ARM JIT). The demo's own
 QVMs (1999) are too old for ioquake3, so the package carries ioquake3's, in
@@ -71,9 +79,8 @@ RISC3D (Andrew Youll's GPU layer) has a driver: on a Pi 4
 (V3DRender) or in RoMac. It then uses ioquake3's own quality defaults (lightmaps,
 full resolution). Without a driver it draws in software as before. Results and
 the issues seen are in `docs/risc3d-issues.md`.
-Tested with RISC3D 0.22 (with !MesaLibs 20.3.5-23 also installed) on a Pi 4, 25 Nov 2026.
-The game is linked statically, so it needs only `!RISC3D` in `!Boot.Resources`; from 0.22
-that no longer depends on !MesaLibs booting first (RISC3D's release notes).
+It needs !MesaLibs (20.3.5-28 or later) and !SharedLibs in `!Boot.Resources`, and
+`!RISC3D` there for the GPU. Tested with !MesaLibs 20.3.5-29 on a Pi 4 (plato), 15 Dec 2026.
 
 ## Getting the game data
 
@@ -119,21 +126,49 @@ installer on its icon does the same without the download.
 
 | Area | Change |
 | --- | --- |
-| Platform | `q_platform.h` section for `__riscos__`; no `libdl`; static link; passive console (stdin isn't a terminal) |
+| Platform | `q_platform.h` section for `__riscos__`; no `libdl`; mixed link (OpenGL and SDL shared from !MesaLibs); passive console (stdin isn't a terminal) |
 | VM | The ARM JIT compiles into `malloc`'d memory and calls `OS_SynchroniseCodeAreas` (no `mmap`/`mprotect`) |
 | Network | IPv4 only by default (RISC OS has no IPv6); no `ifaddrs` |
 | Timer | `Sys_Milliseconds` from `OS_ReadMonotonicTime` plus HAL counter 0: UnixLib's `gettimeofday` counts in centiseconds, which made frame timing jump in 10 ms steps |
 | Renderer | `r_glFastest` (`GL_PERSPECTIVE_CORRECTION_HINT`, `GL_FASTEST`) keeps mipmapped textures on riscos-mesa's NEON route; vertex lighting and no multitexture by default, put back after a game's `default.cfg` (OpenArena's turns vertex lighting off) |
 | Display | `r_renderHeight`/`r_renderWidth`/`r_overlay` set riscos-mesa SDL's render size and overlay; full screen is SDL's multitasking full screen window, which the overlay needs; the renderer takes the GL drawable's size |
-| Input | Mouse look through SDL's relative mouse mode, with this port's fixes to riscos-mesa's SDL (`riscos/sdl2/patches` 04-08: RoMac's pointer, motion in screen pixels, no jump when it starts, the centre on a whole pixel). A full screen window counts as focused (SDL never gives input focus) |
+| Input | Mouse look through SDL's relative mouse mode (this port's fixes, `riscos/sdl2/patches` 04-08, are now in Andy's SDL). A full screen window counts as focused (SDL never gives input focus). In a window the menus let go of the mouse, and Quake's pointer follows it over the window. USB pads through `riscos/riscospads` (USBJoystick and SDL's virtual joysticks), with analogue sticks on by default |
 | UI | `q3_ui` recognises the demo (`com_basegame demoq3`): demo menus, no CD key. Error dialogs are Wimp error boxes |
-| Desktop | Icon (`!Sprites`, `!Sprites22`; drawn by `riscos/tools/make_icon.py`); the icon bar menu has Info (version, authors), Help and Quit, from the SDL in `riscos/sdl2` (riscos-mesa's, with DevilutionX's menu patch and a fix for the task's name) |
+| Desktop | Icon (`!Sprites`, `!Sprites22`; drawn by `riscos/tools/make_icon.py`); the icon bar menu has Info (version, authors), Help and Quit, from Andy's SDL; the window's title shows the port's version |
 | Tools | `com_fpsLog N` (averaged fps and per-part times every N seconds); `r_speeds 1` counts draw calls and texture binds; `Q3Prof` sampling profiler (below) |
 
-## Performance (Raspberry Pi 4, RISC OS 5.30, riscos-mesa 20.3.5-16)
+## Performance
 
 `riscos/bench.sh` times `demos/bench.dm_71`: 833 frames of a 4-bot match on
 q3dm1, recorded spectating a bot (made headless with a Linux build under Xvfb).
+
+0.2.13 with !MesaLibs 20.3.5-29, 15 Dec 2026 (results in `bench-results.txt`):
+
+| Machine | Drawing | Configuration | fps |
+| --- | --- | --- | --- |
+| Pi 4 (plato), RISC3D | GPU, ioquake3's quality defaults (lightmaps) | 480x300 window | 145.2 |
+| | | 960x720 window | 76.5 |
+| | | Full screen 1680x1050 | 36.6 |
+| Pi 3 | software, the RISC OS defaults | 320x240 window | 18.1 |
+| | | Full screen, drawn at 320x200 | 20.5 |
+| RoMac (Apple M3 Pro), RISC3D | GPU | 480x300 window | 79.3 |
+| | | 960x720 window | 76.8 |
+| | | Full screen 1024x768 | 75.9 |
+
+The Pi 3 figures are from 0.2.11, the same drawing code. Before 0.2.5 a window dropped
+most of the frames drawn (EGL waited for the display each time); the game's own fps was
+fine but the window looked choppy.
+
+**A window on a 64K-colour desktop** shows the right picture but is slower, as each
+frame is converted for the screen: on RoMac 63.9 fps at 960x720 (76.8 on a 16M desktop)
+and 72.8 at 480x300 (79.3). Another OpenGL game ran at half speed this way on a Pi 4;
+a Pi won't switch its desktop to 64K colours without a restart, so Quake 3 wasn't timed
+there. Full screen isn't affected.
+
+### Software drawing, v0.1 (Raspberry Pi 4, RISC OS 5.30, riscos-mesa 20.3.5-16)
+
+Before the GPU, everything was drawn by riscos-mesa in software, and the work below made
+that as fast as it would go. Those settings are still the defaults when there's no GPU.
 
 | Configuration | fps |
 | --- | --- |
@@ -177,7 +212,7 @@ Settings measured one at a time at 480x300: `r_fastsky 1` +12%;
 vertex lighting) and `-O3` made no
 measurable difference; `r_textureRGBA 1` (four-byte texels) was 13% slower.
 
-### Where the time goes
+#### Where the time goes
 
 - With drawing switched off (`r_primitives -1`) a frame takes 2.7 ms at 480x300:
   the engine, cgame, clear and present. Mesa's drawing is the other ~31 ms.
@@ -195,7 +230,7 @@ So what remains is riscos-mesa's per-span and per-texel work. The 3-byte texel
 gather (16 `vld3` lane loads per four pixels) and per-span overheads such as
 `_mesa_get_format_bytes` are the places to look there.
 
-### Second round: draw order, rounding, tuning (v0.1.1)
+#### Second round: draw order, rounding, tuning (v0.1.1)
 
 riscos-mesa tests depth before it textures (its `zfirst` route), so the order
 things are drawn in decides how much texturing is wasted on fragments that
@@ -306,5 +341,6 @@ Also looked at, afternoon of the same day:
   sometimes recorded in other tasks (ShareFS, ROTHelper) around a UnixLib
   program's exit, or when the machine is reset under it. The machine carries on.
   Other projects' UnixLib programs left the same pattern on these Pis.
+- A window on a 64K-colour desktop is slower than on a 16M-colour one (above).
 - The 24 MB WimpSlot holds only the program; the 128 MB hunk comes from
   UnixLib's heap in a dynamic area.

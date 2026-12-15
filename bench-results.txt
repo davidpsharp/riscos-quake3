@@ -282,3 +282,11 @@
 00:52 pi3 0.2.11 MesaLibs-29 full screen desktop, 200 lines: 833 frames 40.7 seconds 20.5 fps 20.0/48.8/81.0/10.2 ms
 00:54 romac-q3 0.2.11 MesaLibs-29 window 960x720: 833 frames 11.9 seconds 69.9 fps 6.0/14.3/67.0/4.6 ms
 00:55 romac-q3 0.2.11 MesaLibs-29 full screen 800x600 (r_mode 4): 833 frames 10.9 seconds 76.2 fps 5.0/13.1/35.0/3.9 ms
+15:46 pi4-plato 0.2.13 -29 16M window 960x720: 833 frames 10.9 seconds 76.5 fps 8.0/13.1/146.0/7.0 ms
+15:47 pi4-plato 0.2.13 -29 16M window 480x300: 833 frames 5.7 seconds 145.2 fps 4.0/6.9/78.0/2.9 ms
+15:47 pi4-plato 0.2.13 -29 full screen 1680x1050: 833 frames 22.7 seconds 36.6 fps 20.0/27.3/180.0/16.0 ms
+15:50 romac-q3 0.2.13 64K window 960x720: 833 frames 13.0 seconds 63.9 fps -2.0/15.7/73.0/13.7 ms
+15:51 romac-q3 0.2.13 64K window 480x300: 833 frames 11.4 seconds 72.8 fps -3.0/13.7/47.0/10.7 ms
+15:53 romac-q3 0.2.13 16M window 960x720: 833 frames 10.8 seconds 76.8 fps -3.0/13.0/36.0/19.7 ms
+15:53 romac-q3 0.2.13 16M window 480x300: 833 frames 10.5 seconds 79.3 fps -3.0/12.6/43.0/15.9 ms
+15:54 romac-q3 0.2.13 16M full screen 1024x768: 833 frames 11.0 seconds 75.9 fps -3.0/13.2/44.0/11.1 ms
