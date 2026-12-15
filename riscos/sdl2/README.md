@@ -16,21 +16,12 @@ first time).
 - `overlay/` is riscos-mesa's RISC OS overlay, unchanged: `overlay/SOURCE` says
   which commit. Update it by copying it again from riscos-mesa
   (`tools/sdl-overlay-export.sh`), never by editing it.
-- `patches/` are changes on top, to be offered to riscos-mesa:
-  - `01-riscos5-sprite-mode-word.patch` (DevilutionX's): a desktop window on a
-    64K or 16M colour desktop was plotted at half width and double height.
-  - `02-iconbar-menu-info-help.patch` (DevilutionX's): the icon bar menu has
-    Info (an "About this program" window), Help (opens the application's
-    `!Help`) and Quit. The Info fields come from the hints
-    `SDL_RISCOS_APP_PURPOSE`, `SDL_RISCOS_APP_AUTHOR`,
-    `SDL_RISCOS_APP_PORTED_BY` and `SDL_RISCOS_APP_VERSION`, which
-    `ioq3/code/sdl/sdl_glimp.c` sets.
-  - `03-app-dir-as-program-name.patch` (this port's): when the program's name
-    is the application directory itself, which is what UnixLib gives a
-    program started by its `!Run`, it is taken as the application. SDL took
-    its parent instead, so the task was called `!RunImage`, the icon bar icon
-    was the generic one and Help found no `!Help`.
-  - `09-info-window-website-link.patch` (this port's, on top of 02): a last
+- `patches/` are changes on top, to be offered to riscos-mesa. Since 0.2.4 (overlay
+  040172a, devkit 20.3.5-28) only two are left: Andy merged the others his own way, and
+  they're kept in `retired/` for reference (01 sprite mode word, 02 icon bar Info/Help,
+  03 app dir as program name, 05-08 mode change and relative mouse). 04 (RoMac's absolute
+  pointer) isn't needed with RoMacs that capture the pointer.
+  - `09-info-window-website-link.patch` (this port's; rewritten for Andy's Info window in 0.2.4): a last
     Info row, Website, from the hint `SDL_RISCOS_APP_WEBSITE` (the full
     https URL; shown without the scheme), in dark blue. A Select or Adjust
     click opens it (URI_Dispatch, else Message_URL, else
@@ -57,3 +48,12 @@ To change a patch: build once, edit the file in
 `build/riscos-sdl2-r3d/SDL-release-2.32.10`, and make the patch again with `diff -u`
 against the file as the overlay and the earlier patches leave it (paths
 `a/src/...` and `b/src/...`).
+
+## Other ports with copies of these patches
+
+When a patch here changes, tell these sessions so they can make the same change:
+riscos-openmw (an unchanged copy, kept in step), riscos-half-life, riscos-rtcw,
+riscos-openq4, riscos-dukenukem, riscos-supertuxkart and riscos-doom3; and, for patch 10
+only, riscos-flycast from its 0.3 (0.2.0 has its own rojoystick.cpp). Some of them have
+diverged since copying (other numbering, extra patches). Find the current list with
+`ls -d ~/code/riscos-*/riscos/sdl2/patches`.

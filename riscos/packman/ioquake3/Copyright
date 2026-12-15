@@ -1,0 +1,19 @@
+ioquake3 for RISC OS
+
+Quake III Arena engine: copyright id Software, Inc. 1999-2005
+ioquake3: copyright its contributors, https://github.com/ioquake/ioq3
+RISC OS port: copyright David Sharp 2026,
+  https://github.com/davidpsharp/riscos-quake3
+
+ioquake3 and its RISC OS port are free software under the GNU General
+Public License version 2 (or later, as ioquake3 allows). The source code of
+this version is at the RISC OS port address above.
+
+The licence texts are in !ioquake3:
+  COPYING   ioquake3 and this port (GPL-2)
+  Licences  riscos-mesa's libraries (SDL2 and OpenAL Soft, built into
+            !RunImage, and Mesa, from !MesaLibs) and their licences
+
+Quake III Arena's game data is id Software's and isn't included. The free
+demo's data, which the app can download, comes with id's own licence,
+which you must accept before it is installed.

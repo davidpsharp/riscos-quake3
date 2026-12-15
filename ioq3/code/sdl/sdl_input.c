@@ -33,6 +33,12 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #include "../client/client.h"
 #include "../sys/sys_local.h"
 
+#ifdef __riscos__
+// USB game pads through Richard Walker's USBJoystick, as SDL virtual game
+// controllers (riscos/riscospads)
+#include "riscos_pads.h"
+#endif
+
 #if !SDL_VERSION_ATLEAST(2, 0, 17)
 #define KMOD_SCROLL KMOD_RESERVED
 #endif
@@ -44,6 +50,15 @@ static SDL_Joystick *stick = NULL;
 
 static qboolean mouseAvailable = qfalse;
 static qboolean mouseActive = qfalse;
+#ifdef __riscos__
+// In a window with a menu up the mouse is free: the desktop pointer is
+// hidden over the window and the menu's own pointer follows it (as dhewm3
+// does). menuPointerX, Y: where it was last put, in the menu's 640x480
+// units (-1: nowhere yet).
+static qboolean menuPointer = qfalse;
+static int menuPointerX = -1, menuPointerY = -1;
+static int menuPointerFrames;	// frames since the menu came up
+#endif
 
 static cvar_t *in_mouse             = NULL;
 static cvar_t *in_nograb;
@@ -411,6 +426,101 @@ static void IN_DeactivateMouse( qboolean isFullscreen )
 	}
 }
 
+#ifdef __riscos__
+/*
+===============
+IN_MenuPointerTo
+
+Puts the menu's pointer where the desktop pointer is over the window
+(x, y in window pixels), as the menu works it out: 640x480, as high as the
+picture, centred across a wider one (ui_atoms.c, UI_Init and UI_MouseEvent).
+===============
+*/
+static void IN_MenuPointerTo( int x, int y )
+{
+	int w, h, vw = cls.glconfig.vidWidth, vh = cls.glconfig.vidHeight;
+	float xscale, yscale, bias = 0;
+	int tx, ty, edge;
+
+	SDL_GetWindowSize( SDL_window, &w, &h );
+	if( w <= 0 || h <= 0 || vw <= 0 || vh <= 0 )
+		return;
+	// window pixels to the picture's (a render size may differ)
+	x = x * vw / w;
+	y = y * vh / h;
+	xscale = vw / 640.0f;
+	yscale = vh / 480.0f;
+	if( vw * 480 > vh * 640 )
+	{
+		bias = 0.5f * ( vw - vh * ( 640.0f / 480.0f ) );
+		xscale = yscale;
+	}
+	edge = (int)( bias / xscale );
+	tx = (int)( ( x - bias ) / xscale );
+	ty = (int)( y / yscale );
+	if( tx < -edge ) tx = -edge;
+	if( tx > 640 + edge ) tx = 640 + edge;
+	if( ty < 0 ) ty = 0;
+	if( ty > 480 ) ty = 480;
+
+	if( tx == menuPointerX && ty == menuPointerY )
+		return;
+	// The menu only takes moves, and may have put its pointer somewhere
+	// itself (a new menu): into the top left corner, then from there.
+	// Straight to the client: queued, the two moves would be added together.
+	CL_MouseEvent( -100000, -100000, in_eventTime );
+	CL_MouseEvent( tx + edge, ty, in_eventTime );
+	menuPointerX = tx;
+	menuPointerY = ty;
+}
+
+/*
+===============
+IN_MenuMouse
+
+A menu up in a window: the mouse is free, and over the window the menu's
+pointer stands in for the desktop's.
+===============
+*/
+static void IN_MenuMouse( void )
+{
+	int x, y;
+
+	if( mouseActive || !menuPointer )
+	{
+		IN_DeactivateMouse( qfalse );	// (shows the pointer)
+		SDL_ShowCursor( SDL_DISABLE );	// hidden over the window only
+	}
+	if( !menuPointer )
+	{
+		menuPointer = qtrue;
+		menuPointerFrames = 0;
+	}
+	// For the first second or so the menu may not be taking moves yet, or
+	// puts its pointer somewhere itself (the in-game menu does): put it
+	// where the mouse is each frame. After that, as the mouse moves.
+	if( menuPointerFrames < 60 )
+	{
+		menuPointerFrames++;
+		if( SDL_GetWindowFlags( SDL_window ) & SDL_WINDOW_MOUSE_FOCUS )
+		{
+			SDL_GetMouseState( &x, &y );
+			menuPointerX = menuPointerY = -1;
+			IN_MenuPointerTo( x, y );
+		}
+	}
+}
+
+static void IN_EndMenuMouse( void )
+{
+	if( menuPointer )
+	{
+		menuPointer = qfalse;
+		SDL_ShowCursor( SDL_ENABLE );
+	}
+}
+#endif
+
 // We translate axes movement into keypresses
 static int joy_keys[16] = {
 	K_LEFTARROW, K_RIGHTARROW,
@@ -493,6 +603,9 @@ static void IN_InitJoystick( void )
 		Com_DPrintf("SDL_Init(SDL_INIT_GAMECONTROLLER) passed.\n");
 	}
 
+#ifdef __riscos__
+	RISCOS_Pads_Poll();	// the pads already there
+#endif
 	total = SDL_NumJoysticks();
 	Com_DPrintf("%d possible joysticks\n", total);
 
@@ -574,6 +687,9 @@ static void IN_ShutdownJoystick( void )
 		stick = NULL;
 	}
 
+#ifdef __riscos__
+	RISCOS_Pads_Quit();
+#endif
 	SDL_QuitSubSystem(SDL_INIT_GAMECONTROLLER);
 	SDL_QuitSubSystem(SDL_INIT_JOYSTICK);
 }
@@ -1128,6 +1244,10 @@ static void IN_ProcessEvents( void )
 						break;
 					Com_QueueEvent( in_eventTime, SE_MOUSE, e.motion.xrel, e.motion.yrel, 0, NULL );
 				}
+#ifdef __riscos__
+				else if( menuPointer )
+					IN_MenuPointerTo( e.motion.x, e.motion.y );
+#endif
 				break;
 
 			case SDL_MOUSEBUTTONDOWN:
@@ -1270,6 +1390,12 @@ void IN_Frame( void )
 	// update isFullscreen since it might of changed since the last vid_restart
 	cls.glconfig.isFullscreen = Cvar_VariableIntegerValue( "r_fullscreen" ) != 0;
 
+#ifdef __riscos__
+	if( cls.glconfig.isFullscreen || ( Key_GetCatcher( ) & KEYCATCH_CONSOLE ) ||
+		loading || !( Key_GetCatcher( ) & KEYCATCH_UI ) || in_nograb->integer )
+		IN_EndMenuMouse( );
+#endif
+
 	if( !cls.glconfig.isFullscreen && ( Key_GetCatcher( ) & KEYCATCH_CONSOLE ) )
 	{
 		// Console is down in windowed mode
@@ -1281,6 +1407,11 @@ void IN_Frame( void )
 		IN_DeactivateMouse( cls.glconfig.isFullscreen );
 	}
 #ifdef __riscos__
+	else if( !cls.glconfig.isFullscreen && ( Key_GetCatcher( ) & KEYCATCH_UI ) && !in_nograb->integer )
+	{
+		// A menu in windowed mode: the mouse is free (IN_MenuMouse)
+		IN_MenuMouse( );
+	}
 	// riscos-mesa's SDL gives a window the mouse focus but never the input focus
 	else if( !cls.glconfig.isFullscreen &&
 		!( SDL_GetWindowFlags( SDL_window ) & ( SDL_WINDOW_INPUT_FOCUS | SDL_WINDOW_MOUSE_FOCUS ) ) )
@@ -1294,6 +1425,9 @@ void IN_Frame( void )
 	else
 		IN_ActivateMouse( cls.glconfig.isFullscreen );
 
+#ifdef __riscos__
+	RISCOS_Pads_Poll();	// pads plugged in or taken out
+#endif
 	IN_ProcessEvents( );
 
 	// Set event time for next frame to earliest possible time an event could happen

@@ -1,0 +1,24 @@
+Package: ioquake3
+Priority: Optional
+Section: Games
+Maintainer: David Sharp <22786950+davidpsharp@users.noreply.github.com>
+Standards-Version: 0.6.0
+Version: 0.2.2-2
+Depends: SharedUnixLibrary (>= 1.16), ARMEABISupport (>= 1.03), SharedLibs, MesaLibs (>= 20.3.5.0.28), RISC3D (>= 0.13.0.5)
+Components: Apps.Games.!ioquake3 (Movable)
+Environment: vfp
+Homepage: https://davidsharp.com/riscos/quake3/
+Licence: Free
+Description: Quake III Arena's engine (ioquake3), for the Raspberry Pi
+ ioquake3, the open-source Quake III Arena engine, ported to RISC OS. Bots,
+ the full game's menus, LAN and internet play, full screen or in a window.
+ .
+ Needs a Raspberry Pi 2 or later with RISC OS 5. It is best on a Pi 4,
+ where RISC3D, Andy Youll's 3D driver, draws it on the GPU; on a Pi 2 or 3
+ the processor draws it. RISC3D comes from his PackMan source:
+ https://adyoull.github.io/riscos-packages/pkg/index
+ OpenGL comes from his MesaLibs
+ (riscos-mesa), which PackMan installs with it, with SharedLibs from
+ riscos.info's source: http://www.riscos.info/packages/pkg/raspberrypi
+ The game data isn't included: it offers to download id's free demo, or
+ use the full game's files from Steam or GOG. !Help says how.

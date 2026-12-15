@@ -19,6 +19,9 @@ endif()
 
 if(RISCOS)
     list(APPEND SYSTEM_PLATFORM_SOURCES ${SOURCE_DIR}/sys/sys_riscos_prof.c)
+    # USB game pads (USBJoystick, as SDL virtual game controllers)
+    list(APPEND CLIENT_PLATFORM_SOURCES ${CMAKE_SOURCE_DIR}/../riscos/riscospads/riscos_pads.c)
+    include_directories(${CMAKE_SOURCE_DIR}/../riscos/riscospads)
     # Everything is linked statically: UnixLib has no dynamic loader
     list(APPEND COMMON_LIBRARIES m)
 else()

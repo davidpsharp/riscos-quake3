@@ -1,11 +1,24 @@
 ioquake3 for RISC OS
 ====================
-Version 0.2.3 (12 Dec 2026)
+Version 0.2.6 (14 Dec 2026)
 
 Quake III Arena's engine (ioquake3), for RISC OS 5 on a Raspberry Pi 2 or
 later (best on a Pi 4). With RISC3D (a Pi 4's GPU, or RoMac on a Mac) the
 GPU draws it at full size; without, the processor draws it with
 riscos-mesa's OpenGL at a low resolution scaled up to fill the screen.
+
+New in 0.2.6: in a window, the menus let go of the mouse. Over the
+window Quake's own pointer follows the mouse; move off the window and the
+desktop's pointer is back, to use other programs.
+
+New in 0.2.5: SDL comes from Andy Youll's !MesaLibs too, like OpenGL, so
+its fixes reach the game with no new ioquake3. Game pads now reach SDL
+through a small add-on of our own instead of a changed SDL.
+
+New in 0.2.4: smooth play in a desktop window. Every frame drawn now
+reaches the screen (before, many were dropped, so a window looked far
+choppier than its frame rate). Built on Andy Youll's current SDL code;
+needs !MesaLibs 20.3.5-28 or later.
 
 New in 0.2.3: USB game pads (Xbox, PlayStation and others), through
 Richard Walker's USBJoystick, which comes with the game. See Game pads,

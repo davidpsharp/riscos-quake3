@@ -1,5 +1,5 @@
 # RISC OS port, copyright David Sharp 2026, GPL 2
-# SDL 2.26, linked statically (RISCOS_MIXED: with Mesa shared, from !MesaLibs).
+# SDL 2.32: riscos-mesa's, shared from !MesaLibs (RISCOS_SHARED_SDL), or linked statically.
 # The devkit's SDL2 brings OpenGL through EGL and OSMesa, so those come too.
 # OSMESA_LIBRARY and EGL_LIBRARY (cmake -D) link another libOSMesa.a or
 # libEGL.a, e.g. ones built from riscos-mesa's source with changes.
@@ -11,7 +11,16 @@ if(NOT RISCOS_SDL_STAGE)
   set(RISCOS_SDL_STAGE ${CMAKE_CURRENT_LIST_DIR}/../../../build/riscos-sdl2-r3d/stage)
 endif()
 get_filename_component(_sdl_stage ${RISCOS_SDL_STAGE} ABSOLUTE)
-if(EXISTS ${_sdl_stage}/lib/libSDL2.a)
+# RISCOS_SHARED_SDL (on in a mixed program): riscos-mesa's own SDL, shared from
+# !MesaLibs like Mesa, so its fixes need no new build; game pads come from
+# riscos/riscospads instead of an SDL driver. Off: riscos/sdl2's static SDL.
+if(RISCOS_MIXED AND NOT DEFINED RISCOS_SHARED_SDL)
+  set(RISCOS_SHARED_SDL ON)
+endif()
+if(RISCOS_SHARED_SDL)
+  set(_sdl_lib ${_devkit}/lib/shared/libSDL2.so)
+  set(_sdl_inc ${_devkit}/include/SDL2)
+elseif(EXISTS ${_sdl_stage}/lib/libSDL2.a)
   set(_sdl_lib ${_sdl_stage}/lib/libSDL2.a)
   set(_sdl_inc ${_sdl_stage}/include/SDL2)
 else()
@@ -63,7 +72,11 @@ set(SDL2_VERSION 2.26.0)
 set(SDL2_INCLUDE_DIRS ${_sdl_inc} ${_devkit}/include)
 set(SDL2_LIBRARIES SDL2::SDL2)
 if(NOT TARGET SDL2::SDL2)
-  add_library(SDL2::SDL2 STATIC IMPORTED)
+  if(RISCOS_SHARED_SDL)
+    add_library(SDL2::SDL2 SHARED IMPORTED)
+  else()
+    add_library(SDL2::SDL2 STATIC IMPORTED)
+  endif()
   set_target_properties(SDL2::SDL2 PROPERTIES
     IMPORTED_LOCATION ${_sdl_lib}
     INTERFACE_INCLUDE_DIRECTORIES "${SDL2_INCLUDE_DIRS}"

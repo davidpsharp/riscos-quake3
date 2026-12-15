@@ -21,7 +21,7 @@ If "<ioquake3$NoJoystick>"="" Then RMEnsure USBJoystick 0.26 RMLoad <ioquake3$Di
 | ld-riscos/so/2, so a newer !MesaLibs needs no new ioquake3.
 If "<SharedLibs$Dir>"="" Then IfThere Boot:Resources.!SharedLibs.!Boot Then Run Boot:Resources.!SharedLibs.!Boot
 If "<MesaLibs$Dir>"="" Then IfThere Boot:Resources.!MesaLibs.!Boot Then Run Boot:Resources.!MesaLibs.!Boot
-If "<MesaLibs$Dir>"="" Then Error ioquake3 needs !MesaLibs (riscos-mesa 20.3.5-26 or later, from PackMan) in !Boot.Resources
+If "<MesaLibs$Dir>"="" Then Error ioquake3 needs !MesaLibs (riscos-mesa 20.3.5-28 or later, from PackMan) in !Boot.Resources
 Set ioquake3$SO2 0
 IfThere SharedLibs:lib.ld-riscos-eabihf/so Then Set ioquake3$SO2 1
 If <ioquake3$SO2>=0 Then Error ioquake3 needs !SharedLibs (from PackMan) in !Boot.Resources, then a restart

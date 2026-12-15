@@ -241,3 +241,40 @@
 22:19 pi4-plato r3d Mesa -23 devkit, RISC3D 0.22 (V3DRender 0.37), 480x300 window: 833 frames 6.0 seconds 138.3 fps 4.0/7.2/29.0/2.0 ms
 22:20 pi4-plato r3d Mesa -23, RISC3D 0.22, 1024x768 window: 833 frames 11.6 seconds 71.7 fps 10.0/13.9/35.0/2.2 ms
 22:20 pi4-plato r3d Mesa -23, RISC3D 0.22, 1680x1050 full screen: 833 frames 18.7 seconds 44.6 fps 17.0/22.4/43.0/2.7 ms
+14:28 romac-q3 static-26cmp 960x720: 833 frames 13.7 seconds 61.0 fps 10.0/16.4/90.0/7.1 ms
+14:28 romac-q3 mixed-26 960x720: 833 frames 13.0 seconds 64.0 fps 10.0/15.6/140.0/9.5 ms
+14:29 romac-q3 static-26cmp 960x720: 833 frames 13.1 seconds 63.8 fps 10.0/15.7/80.0/6.6 ms
+14:29 romac-q3 mixed-26 960x720: 833 frames 11.0 seconds 75.9 fps 10.0/13.2/50.0/5.2 ms
+15:22 pi4-socrates static-23nov 960x720: 833 frames 10.2 seconds 81.9 fps 8.0/12.2/34.0/2.4 ms
+15:23 pi4-socrates mixed-26 960x720: 833 frames 5.8 seconds 143.8 fps 2.0/7.0/78.0/6.9 ms
+15:23 pi4-socrates static-23nov 960x720: 833 frames 10.1 seconds 82.5 fps 8.0/12.1/36.0/2.3 ms
+15:24 pi4-socrates mixed-26 960x720: 833 frames 7.9 seconds 106.0 fps 2.0/9.4/1967.0/12.7 ms
+15:35 pi3 static-v0.1.1 320x240: 833 frames 39.9 seconds 20.9 fps 22.0/47.9/75.0/9.4 ms
+15:36 pi3 mixed-26 320x240: 833 frames 51.2 seconds 16.3 fps 24.0/61.5/436.0/23.7 ms
+15:37 pi3 static-v0.1.1 320x240: 833 frames 41.9 seconds 19.9 fps 22.0/50.2/157.0/16.9 ms
+15:39 pi3 mixed-26 320x240: 833 frames 51.8 seconds 16.1 fps 23.0/62.2/163.0/21.7 ms
+15:45 pi4-socrates static-23nov r3d0.34 960x720: 833 frames 10.2 seconds 81.8 fps 8.0/12.2/35.0/2.3 ms
+15:46 pi4-socrates mixed-26 r3d0.34 960x720: 833 frames 5.5 seconds 151.2 fps 2.0/6.6/59.0/6.7 ms
+15:46 pi4-socrates static-23nov r3d0.34 960x720: 833 frames 10.1 seconds 82.4 fps 8.0/12.1/34.0/2.3 ms
+15:47 pi4-socrates mixed-26 r3d0.34 960x720: 833 frames 6.2 seconds 135.1 fps 2.0/7.4/464.0/12.2 ms
+15:52 pi3 static-26stock 320x240: 833 frames 44.1 seconds 18.9 fps 22.0/53.0/147.0/14.4 ms
+15:53 pi3 mixed-26 320x240: 833 frames 47.8 seconds 17.4 fps 23.0/57.4/165.0/18.1 ms
+15:55 pi3 static-26stock 320x240: 833 frames 47.9 seconds 17.4 fps 26.0/57.5/139.0/22.4 ms
+15:56 pi3 mixed-26 320x240: 833 frames 49.2 seconds 16.9 fps 24.0/59.0/163.0/19.4 ms
+16:02 pi3 static-26 stock 320x240: 833 frames 42.9 seconds 19.4 fps 24.0/51.5/132.0/11.8 ms
+16:03 pi3 static-26 +3 patches 320x240: 833 frames 42.5 seconds 19.6 fps 22.0/51.0/79.0/9.9 ms
+16:04 pi3 static-26 stock 320x240: 833 frames 47.6 seconds 17.5 fps 25.0/57.2/164.0/22.4 ms
+16:05 pi3 static-26 +3 patches 320x240: 833 frames 44.2 seconds 18.9 fps 24.0/53.0/160.0/17.1 ms
+16:07 pi4-socrates sw -26 stock 480x300: 833 frames 23.0 seconds 36.2 fps 14.0/27.6/50.0/5.6 ms
+16:08 pi4-socrates sw -26 3p 480x300: 833 frames 23.0 seconds 36.2 fps 14.0/27.6/46.0/5.7 ms
+16:08 pi4-socrates sw -26 4p 480x300: 833 frames 22.9 seconds 36.3 fps 13.0/27.5/45.0/5.6 ms
+16:09 pi4-socrates sw -26 stock 480x300: 833 frames 23.0 seconds 36.2 fps 13.0/27.6/49.0/5.7 ms
+16:10 pi4-socrates sw -26 3p 480x300: 833 frames 23.0 seconds 36.2 fps 13.0/27.6/51.0/5.7 ms
+16:10 pi4-socrates sw -26 4p 480x300: 833 frames 23.0 seconds 36.2 fps 13.0/27.6/48.0/5.7 ms
+19:00 romac-q3 0.2.4 win 960x720: 833 frames 11.8 seconds 70.6 fps 4.0/14.2/88.0/5.2 ms
+19:00 romac-q3 0.2.4 full 960x720: 833 frames 12.3 seconds 67.9 fps 10.0/14.7/60.0/6.4 ms
+19:23 romac-q3 0.2.5 win 960x720 run1: 833 frames 38.3 seconds 21.7 fps 13.0/46.0/226.0/19.1 ms
+19:25 romac-q3 0.2.5 win 960x720 run2: 833 frames 32.7 seconds 25.5 fps 10.0/39.2/290.0/15.0 ms
+19:26 romac-q3 0.2.4 win 960x720 (fake pad on): 833 frames 38.9 seconds 21.4 fps 12.0/46.7/311.0/18.5 ms
+19:28 romac-q3 0.2.5 win 960x720 run3: 833 frames 52.3 seconds 15.9 fps 10.0/62.8/771.0/56.1 ms
+19:32 romac-q3 0.2.5 full 960x720: 833 frames 43.9 seconds 19.0 fps 9.0/52.7/590.0/44.9 ms
