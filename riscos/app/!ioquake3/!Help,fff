@@ -1,11 +1,14 @@
 ioquake3 for RISC OS
 ====================
-Version 0.2.12 (15 Dec 2026)
+Version 0.2.13 (15 Dec 2026)
 
 Quake III Arena's engine (ioquake3), for RISC OS 5 on a Raspberry Pi 2 or
 later (best on a Pi 4). With RISC3D (a Pi 4's GPU, or RoMac on a Mac) the
 GPU draws it at full size; without, the processor draws it with
 riscos-mesa's OpenGL at a low resolution scaled up to fill the screen.
+
+New in 0.2.13: pads work after upgrading from 0.2.2 or earlier, whose
+saved settings had them turned off (they're turned on once).
 
 New in 0.2.12: the window's title bar shows the version
 ("!ioquake3 0.2.12").

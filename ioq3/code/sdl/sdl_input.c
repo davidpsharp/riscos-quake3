@@ -1470,14 +1470,26 @@ void IN_Init( void *windowData )
 	// USBJoystick's game pads, through riscos/riscospads
 	in_joystick = Cvar_Get( "in_joystick", "1", CVAR_ARCHIVE|CVAR_LATCH );
 	// A wider dead zone than Quake's 0.15, which made looking with the right
-	// stick twitchy (David's choice on a Pi 4 with a Stadia pad, 0.2.9). A
-	// config saved with the old default moves to the new one, once.
+	// stick twitchy (David's choice on a Pi 4 with a Stadia pad, 0.2.9).
 	in_joystickThreshold = Cvar_Get( "joy_threshold", "0.32125", CVAR_ARCHIVE );
-	if( Cvar_Get( "in_riscosJoyDefaults", "0", CVAR_ARCHIVE )->integer < 1 )
+	// Configs saved by an older version keep its defaults: 0.2.2 and before
+	// had pads off (in_joystick 0) and digital sticks (in_joystickUseAnalog 0),
+	// and before 0.2.9 joy_threshold was 0.15. Move each old default to the
+	// new one, once (riscos-rtcw found the in_joystick trap). in_joystick is
+	// latched: forced, so it counts in this run.
 	{
-		if( in_joystickThreshold->value == 0.15f )
-			Cvar_Set( "joy_threshold", "0.32125" );
-		Cvar_Set( "in_riscosJoyDefaults", "1" );
+		cvar_t *done = Cvar_Get( "in_riscosJoyDefaults", "0", CVAR_ARCHIVE );
+
+		if( done->integer < 2 )
+		{
+			if( done->integer < 1 && in_joystickThreshold->value == 0.15f )
+				Cvar_Set( "joy_threshold", "0.32125" );
+			if( !in_joystick->integer )
+				Cvar_Set2( "in_joystick", "1", qtrue );
+			if( !Cvar_Get( "in_joystickUseAnalog", "1", CVAR_ARCHIVE )->integer )
+				Cvar_Set( "in_joystickUseAnalog", "1" );
+			Cvar_Set( "in_riscosJoyDefaults", "2" );
+		}
 	}
 #else
 	in_joystick = Cvar_Get( "in_joystick", "0", CVAR_ARCHIVE|CVAR_LATCH );
