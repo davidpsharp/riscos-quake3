@@ -809,7 +809,12 @@ static int GLimp_SetMode(int mode, qboolean fullscreen, qboolean noborder, qbool
 			SDL_GL_SetAttribute( SDL_GL_CONTEXT_MAJOR_VERSION, contexts[type].majorVersion );
 			SDL_GL_SetAttribute( SDL_GL_CONTEXT_MINOR_VERSION, contexts[type].minorVersion );
 
+#ifdef __riscos__
+			// the port's version in the title bar, as dhewm3 does
+			if( ( SDL_window = SDL_CreateWindow( "!ioquake3 " RISCOS_PORT_VERSION, x, y,
+#else
 			if( ( SDL_window = SDL_CreateWindow( CLIENT_WINDOW_TITLE, x, y,
+#endif
 					glConfig.vidWidth, glConfig.vidHeight, flags ) ) == NULL )
 			{
 				ri.Printf( PRINT_DEVELOPER, "SDL_CreateWindow failed: %s\n", SDL_GetError( ) );

@@ -1,11 +1,20 @@
 ioquake3 for RISC OS
 ====================
-Version 0.2.9 (15 Dec 2026)
+Version 0.2.12 (15 Dec 2026)
 
 Quake III Arena's engine (ioquake3), for RISC OS 5 on a Raspberry Pi 2 or
 later (best on a Pi 4). With RISC3D (a Pi 4's GPU, or RoMac on a Mac) the
 GPU draws it at full size; without, the processor draws it with
 riscos-mesa's OpenGL at a low resolution scaled up to fill the screen.
+
+New in 0.2.12: the window's title bar shows the version
+("!ioquake3 0.2.12").
+
+New in 0.2.11: !Help gives the !MesaLibs needed as 20.3.5-28 (it still
+said -26).
+
+New in 0.2.10: Game pads says how to make the right stick look like
+an aircraft's.
 
 New in 0.2.9: a wider dead zone on the pad's sticks (joy_threshold
 0.32, was 0.15), so looking round is less twitchy. Setup > Controls >
@@ -107,7 +116,7 @@ You can leave the demo's demoq3 folder where it is: with baseq3 here,
 hasn't been tried.
 
 You need SharedUnixLibrary, ARMEABISupport, !SharedLibs and !MesaLibs
-(riscos-mesa 20.3.5-26 or later), all from PackMan; !MesaLibs and
+(riscos-mesa 20.3.5-28 or later), all from PackMan; !MesaLibs and
 !SharedLibs go in !Boot.Resources, then restart. For sound,
 SharedSoundBuffer and StreamManager, or DigitalRenderer, in !System.
 
@@ -135,6 +144,17 @@ and B goes back. Setup > Controls changes any of them. The pad is read by
 USBJoystick (Richard Walker's module, in this application; a newer copy
 in !System is used instead). Set ioquake3$NoJoystick to anything to leave
 it out.
+
+To have the right stick look like an aircraft's (push up to look down),
+open the console and type these two lines, pressing Return after each:
+
+  /bind PAD0_RIGHTSTICK_UP +lookdown
+  /bind PAD0_RIGHTSTICK_DOWN +lookup
+
+To put it back, type them with +lookup and +lookdown swapped. They are
+saved, so they last. (Setting j_pitch negative doesn't do it: Quake
+undoes the change for a stick.) The console opens with the key to the
+left of 1, or Shift and that key; which works depends on the keyboard.
 
 Settings that matter for speed (in the console, or q3config.cfg):
 

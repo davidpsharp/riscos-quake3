@@ -278,3 +278,7 @@
 19:26 romac-q3 0.2.4 win 960x720 (fake pad on): 833 frames 38.9 seconds 21.4 fps 12.0/46.7/311.0/18.5 ms
 19:28 romac-q3 0.2.5 win 960x720 run3: 833 frames 52.3 seconds 15.9 fps 10.0/62.8/771.0/56.1 ms
 19:32 romac-q3 0.2.5 full 960x720: 833 frames 43.9 seconds 19.0 fps 9.0/52.7/590.0/44.9 ms
+00:51 pi3 0.2.11 MesaLibs-29 window 320x240: 833 frames 46.0 seconds 18.1 fps 24.0/55.2/88.0/10.8 ms
+00:52 pi3 0.2.11 MesaLibs-29 full screen desktop, 200 lines: 833 frames 40.7 seconds 20.5 fps 20.0/48.8/81.0/10.2 ms
+00:54 romac-q3 0.2.11 MesaLibs-29 window 960x720: 833 frames 11.9 seconds 69.9 fps 6.0/14.3/67.0/4.6 ms
+00:55 romac-q3 0.2.11 MesaLibs-29 full screen 800x600 (r_mode 4): 833 frames 10.9 seconds 76.2 fps 5.0/13.1/35.0/3.9 ms

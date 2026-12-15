@@ -60,3 +60,4 @@ RISCOS_Pads_Quit();   /* before SDL_QuitSubSystem(SDL_INIT_JOYSTICK) or SDL_Quit
 Quake 3 0.2.5 on RoMac, with its fake HID pad (`RUNWAY_HID_FAKE=1`): "Runway test pad" became a
 game controller, and its A button and its stick drove the game. On a Pi 4 (Quake 3 0.2.7):
 a Google Stadia Controller over USB worked apart from its triggers, which led to the fix above.
+With the fix (0.2.8) its triggers work too, and David confirmed them on the Pi.
