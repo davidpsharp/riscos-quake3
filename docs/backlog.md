@@ -15,9 +15,6 @@ Not started; waiting for a go-ahead.
     `vm_cgame 1` and one with only `vm_game 1`, and any crash dump.
   - No ARMX6-specific workaround (such as choosing the interpreter by CPU) until the cause
     is known (David).
-- **RTCW's console-key fix.** riscos-rtcw delivers SDL's TEXTINPUT before KEYDOWN in full
-  screen (`sdl_input.c`). Check whether Quake 3 needs it with Andy's SDL, and test it full
-  screen on several keyboards.
 - **Sound through SharedSoundBuffer only.** OpenAL Soft normally plays through UnixLib's
   `/dev/dsp` and DigitalRenderer. Not yet tried: whether OpenAL gives way to SDL's `riscos`
   driver when only SharedSoundBuffer and StreamManager are installed.
@@ -34,3 +31,7 @@ Not started; waiting for a go-ahead.
 Dropped (16 Dec 2026):
 - Moving our Mesa speed patches to newer devkits: the game uses Andy's !MesaLibs unchanged.
 - Timing the main line on a Pi 3 against v0.1.2: done (README, Performance).
+- RTCW's console-key fix: not needed (17 Dec 2026). On a Pi 2 with 0.2.13 and Andy's SDL
+  (!MesaLibs -29), the key left of 1 opened and shut the console once a press, four presses
+  in a row, in a window and full screen (checked with `in_keyboardDebug 1` and an `echo`
+  typed into the console).
