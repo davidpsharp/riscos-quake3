@@ -290,3 +290,10 @@
 15:53 romac-q3 0.2.13 16M window 960x720: 833 frames 10.8 seconds 76.8 fps -3.0/13.0/36.0/19.7 ms
 15:53 romac-q3 0.2.13 16M window 480x300: 833 frames 10.5 seconds 79.3 fps -3.0/12.6/43.0/15.9 ms
 15:54 romac-q3 0.2.13 16M full screen 1024x768: 833 frames 11.0 seconds 75.9 fps -3.0/13.2/44.0/11.1 ms
+16:35 pi4-plato 0.2.13 480x300 JIT (vm 2): 833 frames 5.8 seconds 144.2 fps 3.0/6.9/100.0/3.6 ms
+16:35 pi4-plato 0.2.13 480x300 interpreter (vm 1): 833 frames 6.8 seconds 122.1 fps 4.0/8.2/78.0/3.1 ms
+16:36 pi4-plato 0.2.13 480x300 JIT (vm 2): 833 frames 5.8 seconds 144.8 fps 4.0/6.9/81.0/3.0 ms
+16:36 pi4-plato 0.2.13 480x300 interpreter (vm 1): 833 frames 6.8 seconds 121.9 fps 4.0/8.2/81.0/3.1 ms
+23:22 pi2-pythagoras 0.2.13 320x240 JIT (vm 2): 833 frames 85.6 seconds 9.7 fps 49.0/102.7/162.0/20.1 ms
+23:24 pi2-pythagoras 0.2.13 320x240 interpreter (vm 1): 833 frames 86.9 seconds 9.6 fps 50.0/104.4/192.0/21.0 ms
+09:17 pi2-pythagoras 0.2.13 MesaLibs-29 full screen desktop, 200 lines: 833 frames 75.3 seconds 11.1 fps 41.0/90.4/143.0/18.9 ms

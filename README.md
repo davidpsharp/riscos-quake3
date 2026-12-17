@@ -17,7 +17,7 @@ their own menus, full screen or in a window (Alt+Enter switches), with mouse and
 or a USB pad, bots, LAN play and the internet server browser. On a Pi 4's GPU the
 benchmark bot match runs at about 37 frames a second full screen at 1680x1050 with
 ioquake3's full quality settings, 77 in a 960x720 window and 145 in a 480x300 one
-([Performance](#performance)). A Pi 3 draws in software at about 20.
+([Performance](#performance)). A Pi 3 draws in software at about 20, and a Pi 2 at about 10.
 
 Home page: https://davidsharp.com/riscos/quake3/
 
@@ -80,7 +80,7 @@ RISC3D (Andrew Youll's GPU layer) has a driver: on a Pi 4
 full resolution). Without a driver it draws in software as before. Results and
 the issues seen are in `docs/risc3d-issues.md`.
 It needs !MesaLibs (20.3.5-28 or later) and !SharedLibs in `!Boot.Resources`, and
-`!RISC3D` there for the GPU. Tested with !MesaLibs 20.3.5-29 on a Pi 4 (plato), 15 Dec 2026.
+`!RISC3D` there for the GPU. Tested with !MesaLibs 20.3.5-29 on a Pi 4, 15 Dec 2026.
 
 ## Getting the game data
 
@@ -146,17 +146,21 @@ q3dm1, recorded spectating a bot (made headless with a Linux build under Xvfb).
 
 | Machine | Drawing | Configuration | fps |
 | --- | --- | --- | --- |
-| Pi 4 (plato), RISC3D | GPU, ioquake3's quality defaults (lightmaps) | 480x300 window | 145.2 |
+| Pi 4, RISC3D | GPU, ioquake3's quality defaults (lightmaps) | 480x300 window | 145.2 |
 | | | 960x720 window | 76.5 |
 | | | Full screen 1680x1050 | 36.6 |
 | Pi 3 | software, the RISC OS defaults | 320x240 window | 18.1 |
 | | | Full screen, drawn at 320x200 | 20.5 |
+| Pi 2 | software, the RISC OS defaults | 320x240 window | 9.7 |
+| | | Full screen, drawn at 320x200 | 11.1 |
 | RoMac (Apple M3 Pro), RISC3D | GPU | 480x300 window | 79.3 |
 | | | 960x720 window | 76.8 |
 | | | Full screen 1024x768 | 75.9 |
 
-The Pi 3 figures are from 0.2.11, the same drawing code. Before 0.2.5 a window dropped
-most of the frames drawn (EGL waited for the display each time); the game's own fps was
+The Pi 3 figures are from 0.2.11, the same drawing code. The Pi 2 figures (Cortex-A7,
+0.2.13, 16 Dec 2026) are with the game code compiled to ARM code, the default; with the
+interpreter (`vm_game`, `vm_cgame` and `vm_ui` 1) its window ran at 9.6. Before 0.2.5 a
+window dropped most of the frames drawn (EGL waited for the display each time); the game's own fps was
 fine but the window looked choppy.
 
 **A window on a 64K-colour desktop** shows the right picture but is slower, as each
@@ -234,7 +238,7 @@ gather (16 `vld3` lane loads per four pixels) and per-span overheads such as
 
 riscos-mesa tests depth before it textures (its `zfirst` route), so the order
 things are drawn in decides how much texturing is wasted on fragments that
-end up hidden. Measured on the 480x300 window benchmark, Pi 4 (plato) and the
+end up hidden. Measured on the 480x300 window benchmark, Pi 4 and the
 320x200 one on the Pi 3, each change on top of the last:
 
 | Change | Pi 4 fps | Pi 3 fps |
@@ -306,41 +310,10 @@ Also looked at, afternoon of the same day:
 
 ## Known issues
 
-- LAN play works, but has failed twice, both times with plato (one of the
-  two Pi 4s) as the client and soon after it had been restarted or power
-  cycled. Once it entered the game, then stopped receiving (the server logged
-  thousands of "Delta request from out of date packet") and plato stopped
-  answering ping and Rorth until it was power cycled. Once, after that power
-  cycle, its client failed while loading the map with "Couldn't open
-  ./demoq3/pak0.pk3" (the file was there and fine): the game reopens pak0 for
-  each streamed file, and that open failed. Cause not yet known. Since then,
-  all clean: plato as the client for 16 minutes (about 32 fps, Rorth polling
-  it every 8 s for part of that made no difference), 5 quit-and-rejoin
-  cycles, and the Pi 3 (about 16 fps) and plato in the same game together.
-  Socrates as the client against plato hosting: 3 minutes at about 33 fps.
-  The LAN browser's broadcast and connecting worked every time.
-- The game finds its own address from the hostname. Both test Pis are called
-  RISCOSpi, which resolves to another machine (192.168.1.85 for one at
-  .140). It only matters for deciding what is LAN, and private addresses
-  count as LAN anyway.
-
-- Sound plays, but no one has listened to it yet. By default OpenAL Soft
-  mixes and sends it to UnixLib's `/dev/dsp`, which plays through
-  DigitalRenderer (in !System on the test Pis). In a bot match DigitalRenderer
-  played 16-bit stereo at 44.1 kHz, about 90 buffers a second, with the game
-  at 31 fps on a Pi 4 and 23 to 26 on a Pi 3 (full screen). With
-  `s_useOpenAL 0` and SharedSoundBuffer and StreamManager loaded, SDL's
-  `riscos` driver plays it instead (22 kHz), also at 31 fps. Whether OpenAL
-  gives way to SDL when only SharedSoundBuffer is installed hasn't been
-  tried.
-- Rorth's "in use by a remote testing agent" notice appears when a remote agent
-  moves the mouse while the game has it (the game moves the pointer back), and
-  covers the overlay while it's up. Rorth's screenshots can't see the overlay
-  (they show black); people at the screen see the game.
-- Aborts in UnixLib's handlers (`__h_cback`, `__h_event`, `__h_sigvtalrm`) are
-  sometimes recorded in other tasks (ShareFS, ROTHelper) around a UnixLib
-  program's exit, or when the machine is reset under it. The machine carries on.
-  Other projects' UnixLib programs left the same pattern on these Pis.
-- A window on a 64K-colour desktop is slower than on a 16M-colour one (above).
-- The 24 MB WimpSlot holds only the program; the 128 MB hunk comes from
-  UnixLib's heap in a dynamic area.
+- **ARMX6 (i.MX6, Cortex-A9):** the game closes a few frames into a match, with no error
+  ([issue 1](https://github.com/davidpsharp/riscos-quake3/issues/1)). Until it's found, start it
+  with `+set vm_game 1 +set vm_cgame 1 +set vm_ui 1`, which runs the game code through
+  ioquake3's interpreter instead of compiling it to ARM code. On a Pi that costs little
+  (about 1.3 ms a frame on a Pi 4; nothing measurable on a Pi 2).
+- **A window on a 64K-colour desktop** is slower than on a 16M-colour one, as each frame is
+  converted for the screen ([Performance](#performance)). Full screen isn't affected.
