@@ -531,6 +531,87 @@ char *FS_BaseDir_BuildOSPath( const char *base, const char *qpath ) {
 }
 
 
+#ifdef __riscos__
+/*
+RISC OS port: a failed open costs about 0.6 ms on a Pi 4 (Sys_FOpen's stat()
+and fopen()), more on slower filing systems. The loose game folder comes ahead
+of the pk3s in the search path, so with sv_pure 0 (timedemos, unpure servers)
+a map load tries about 1000 files that aren't there: every texture as .tga,
+then .jpg, and so on. Remember which folders exist, and don't try a file whose
+folder doesn't. Forgotten when FS_CreatePath makes a folder, when the search
+path is rebuilt and at each map start (FS_ClearPakReferences).
+*/
+#include <sys/stat.h>
+
+#define FS_FOLDERCACHE_SIZE 1024	// a power of 2
+
+typedef struct {
+	char		*path;
+	qboolean	exists;
+} fsFolder_t;
+
+static fsFolder_t	fs_folderCache[FS_FOLDERCACHE_SIZE];
+static int			fs_folderCacheCount;
+
+static void FS_ForgetFolders( void ) {
+	int i;
+
+	for ( i = 0; i < FS_FOLDERCACHE_SIZE; i++ ) {
+		free( fs_folderCache[i].path );
+		fs_folderCache[i].path = NULL;
+	}
+	fs_folderCacheCount = 0;
+}
+
+static qboolean FS_IsFolder( const char *path ) {
+	struct stat buf;
+
+	return !stat( path, &buf ) && S_ISDIR( buf.st_mode );
+}
+
+// qtrue if the folder that would hold ospath doesn't exist
+static qboolean FS_FolderMissing( const char *ospath ) {
+	char			folder[MAX_OSPATH];
+	char			*sep;
+	unsigned int	hash = 5381;
+	const char		*c;
+	fsFolder_t		*f;
+
+	Q_strncpyz( folder, ospath, sizeof( folder ) );
+	sep = strrchr( folder, PATH_SEP );
+	if ( !sep ) {
+		return qfalse;
+	}
+	*sep = 0;
+
+	for ( c = folder; *c; c++ ) {
+		hash = hash * 33 + (unsigned char)*c;
+	}
+	for ( ;; hash++ ) {
+		f = &fs_folderCache[hash & ( FS_FOLDERCACHE_SIZE - 1 )];
+		if ( !f->path ) {
+			break;
+		}
+		if ( !strcmp( f->path, folder ) ) {
+			return !f->exists;
+		}
+	}
+
+	if ( fs_folderCacheCount >= FS_FOLDERCACHE_SIZE * 3 / 4 ) {
+		FS_ForgetFolders();
+		return !FS_IsFolder( folder );
+	}
+
+	f->path = strdup( folder );
+	if ( !f->path ) {
+		return qfalse;
+	}
+	f->exists = FS_IsFolder( folder );
+	fs_folderCacheCount++;
+	return !f->exists;
+}
+#endif
+
 /*
 ============
 FS_CreatePath
@@ -574,6 +655,9 @@ qboolean FS_CreatePath (const char *OSPath) {
 		}
 	}
 
+#ifdef __riscos__
+	FS_ForgetFolders();
+#endif
 	return qfalse;
 }
 
@@ -1159,6 +1243,10 @@ long FS_FOpenFileReadDir(const char *filename, searchpath_t *search, fileHandle_
 			dir = search->dir;
 
 			netpath = FS_BuildOSPath(dir->path, dir->gamedir, filename);
+#ifdef __riscos__
+			if(FS_FolderMissing(netpath))
+				return 0;
+#endif
 			filep = Sys_FOpen(netpath, "rb");
 
 			if(filep)
@@ -1294,6 +1382,13 @@ long FS_FOpenFileReadDir(const char *filename, searchpath_t *search, fileHandle_
 		dir = search->dir;
 
 		netpath = FS_BuildOSPath(dir->path, dir->gamedir, filename);
+#ifdef __riscos__
+		if(FS_FolderMissing(netpath))
+		{
+			*file = 0;
+			return -1;
+		}
+#endif
 		filep = Sys_FOpen(netpath, "rb");
 
 		if (filep == NULL)
@@ -3364,6 +3459,10 @@ static void FS_Startup( const char *gameName )
 	const char *dataPath = Sys_DefaultHomeDataPath();
 	const char *statePath = Sys_DefaultHomeStatePath();
 
+#ifdef __riscos__
+	FS_ForgetFolders();
+#endif
+
 	if(*(fs_homepath)->string) {
 		// Setting fs_homepath manually overrides everything else
 		configPath = dataPath = statePath = fs_homepath->string;
@@ -3975,6 +4074,11 @@ FS_ClearPakReferences
 */
 void FS_ClearPakReferences( int flags ) {
 	searchpath_t *search;
+
+#ifdef __riscos__
+	// a map is starting: look again for folders added since
+	FS_ForgetFolders();
+#endif
 
 	if ( !flags ) {
 		flags = -1;
