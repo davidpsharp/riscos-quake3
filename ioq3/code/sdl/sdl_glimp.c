@@ -811,7 +811,7 @@ static int GLimp_SetMode(int mode, qboolean fullscreen, qboolean noborder, qbool
 
 #ifdef __riscos__
 			// the port's version in the title bar, as dhewm3 does
-			if( ( SDL_window = SDL_CreateWindow( "!ioquake3 " RISCOS_PORT_VERSION, x, y,
+			if( ( SDL_window = SDL_CreateWindow( "ioquake3 " RISCOS_PORT_VERSION, x, y,
 #else
 			if( ( SDL_window = SDL_CreateWindow( CLIENT_WINDOW_TITLE, x, y,
 #endif
@@ -967,12 +967,11 @@ static qboolean GLimp_StartDriverAndSetMode(int mode, qboolean fullscreen, qbool
 		const char *driverName;
 
 #ifdef __riscos__
-		// "About this program", from the icon bar menu (riscos/sdl2's SDL)
+		// The Info window, from the icon bar menu (Andy's SDL in !MesaLibs)
 		SDL_SetHint("SDL_RISCOS_APP_PURPOSE", "Quake III Arena engine");
 		SDL_SetHint("SDL_RISCOS_APP_AUTHOR", "id Software; ioquake3 contributors");
 		SDL_SetHint("SDL_RISCOS_APP_PORTED_BY", "David Sharp");
 		SDL_SetHint("SDL_RISCOS_APP_VERSION", RISCOS_PORT_VERSION " (" RISCOS_PORT_DATE ")");
-		SDL_SetHint("SDL_RISCOS_APP_WEBSITE", "https://davidsharp.com/riscos/quake3/");
 #endif
 
 		if (SDL_Init(SDL_INIT_VIDEO) != 0)

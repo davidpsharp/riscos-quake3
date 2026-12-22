@@ -1,11 +1,23 @@
 ioquake3 for RISC OS
 ====================
-Version 0.2.13 (15 Dec 2026)
+Version 0.2.14 (22 Dec 2026)
 
 Quake III Arena's engine (ioquake3), for RISC OS 5 on a Raspberry Pi 2 or
 later (best on a Pi 4). With RISC3D (a Pi 4's GPU, or RoMac on a Mac) the
 GPU draws it at full size; without, the processor draws it with
 riscos-mesa's OpenGL at a low resolution scaled up to fill the screen.
+
+New in 0.2.14: PackMan installs DigitalRenderer with the game, which
+its sound needs (without it the game is silent). Maps load faster:
+about 40% on a Pi 4 (the game's pk3 files are read in blocks, not a
+byte at a time; thanks to Andy Youll, whose RISC OS on Linux work
+showed level loading making many OS calls), and more with sv_pure 0
+(timedemos, and servers that allow files outside the paks).
+The window's title bar says "ioquake3 0.2.14" (it said "!ioquake3").
+A steady frame rate counter in the top right corner, also in older
+installs (see Playing to turn it off). It changes twice a second;
+Quake's own (cg_drawFPS), which changed too often to read, is turned
+off once.
 
 New in 0.2.13: pads work after upgrading from 0.2.2 or earlier, whose
 saved settings had them turned off (they're turned on once).
@@ -53,7 +65,8 @@ as fast as 0.2.1. !MesaLibs and !SharedLibs must be in !Boot.Resources
 
 New in 0.2.1: Alt and Enter switches between full screen and a window
 (going to a window now draws at the window's size), and the Info window
-has a Website link to the home page.
+had a Website link to the home page (gone from 0.2.5, which uses Andy
+Youll's SDL).
 
 New in 0.2.0: drawing on the GPU through RISC3D 0.22 or later (for a
 Pi 4: github.com/adyoull/riscos-risc3d), and how to use the full game
@@ -121,7 +134,7 @@ hasn't been tried.
 You need SharedUnixLibrary, ARMEABISupport, !SharedLibs and !MesaLibs
 (riscos-mesa 20.3.5-28 or later), all from PackMan; !MesaLibs and
 !SharedLibs go in !Boot.Resources, then restart. For sound,
-SharedSoundBuffer and StreamManager, or DigitalRenderer, in !System.
+DigitalRenderer (PackMan's DRenderer) in !System.
 
 Playing
 -------
@@ -136,6 +149,10 @@ and smooth textures. The speed settings below are for drawing without
 one; settings saved for one way move to the other's defaults when that
 changes, except ones you've changed yourself.
 The mouse turns; the keys are Quake's (Setup > Controls to change them).
+
+The frame rate (frames a second) shows in the top right corner. To hide
+it, open the console (the key to the left of 1) and type cl_drawFPS 0
+and Return; cl_drawFPS 1 shows it again. It's saved, so it lasts.
 
 Game pads
 ---------

@@ -30,6 +30,9 @@ cvar_t		*cl_debuggraph;
 cvar_t		*cl_graphheight;
 cvar_t		*cl_graphscale;
 cvar_t		*cl_graphshift;
+#ifdef __riscos__
+static cvar_t	*cl_drawFPS;
+#endif
 
 /*
 ================
@@ -458,9 +461,56 @@ void SCR_Init( void ) {
 	cl_graphheight = Cvar_Get ("graphheight", "32", CVAR_CHEAT);
 	cl_graphscale = Cvar_Get ("graphscale", "1", CVAR_CHEAT);
 	cl_graphshift = Cvar_Get ("graphshift", "0", CVAR_CHEAT);
+#ifdef __riscos__
+	cl_drawFPS = Cvar_Get ("cl_drawFPS", "1", CVAR_ARCHIVE);
+#endif
 
 	scr_initialized = qtrue;
 }
+
+#ifdef __riscos__
+/*
+=================
+SCR_RISCOS_DrawFPS
+
+The frame rate in the top right corner, where cgame's cg_drawFPS puts it.
+cg_drawFPS averages the last 4 frames and changes every frame: at 150 to
+300 frames a second (RoMac, RISC3D) that's 13 to 25 ms timed to the
+millisecond, so the number jumps about too fast to read. This one counts
+the frames over half a second and changes twice a second. It works with any
+game code (the full game's is id's own). cl_drawFPS 0 hides it.
+=================
+*/
+static void SCR_RISCOS_DrawFPS( void ) {
+	static int start, last, frames, shown = -1;
+	int now = Sys_Milliseconds();
+	const char *s;
+
+	if ( !cl_drawFPS->integer ) {
+		shown = -1;
+		return;
+	}
+	// start again after a pause (a map loading, the counter turned on)
+	if ( shown < 0 && !frames ) {
+		start = now;
+	} else if ( now - last > 1000 ) {
+		start = now;
+		frames = 0;
+		shown = -1;
+	}
+	last = now;
+	frames++;
+	if ( now - start >= 500 ) {
+		shown = frames * 1000 / ( now - start );
+		start = now;
+		frames = 0;
+	}
+	if ( shown < 0 )
+		return;
+	s = va( "%ifps", shown );
+	SCR_DrawBigString( 635 - strlen( s ) * BIGCHAR_WIDTH, 2, s, 1.0f, qtrue );
+}
+#endif
 
 
 //=======================================================
@@ -527,6 +577,9 @@ void SCR_DrawScreenField( stereoFrame_t stereoFrame ) {
 			// always supply STEREO_CENTER as vieworg offset is now done by the engine.
 			CL_CGameRendering(stereoFrame);
 			SCR_DrawDemoRecording();
+#ifdef __riscos__
+			SCR_RISCOS_DrawFPS();
+#endif
 #ifdef USE_VOIP
 			SCR_DrawVoipMeter();
 #endif

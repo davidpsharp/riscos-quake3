@@ -3587,6 +3587,25 @@ static void CL_RISCOS_PadBindings( void ) {
 	}
 	Cvar_Set( "cl_riscosPadBindings", "1" );
 }
+
+/*
+====================
+CL_RISCOS_DrawFPS
+
+The frame rate shows in the top right corner, from the engine (cl_drawFPS,
+on unless turned off: cl_scrn.c), from 0.2.14. Once, cgame's own counter
+(cg_drawFPS), which flickers, is turned off so the two don't overlap; after
+that the player's choice stays.
+====================
+*/
+static void CL_RISCOS_DrawFPS( void ) {
+	if ( Cvar_Get( "cl_riscosDrawFPS", "0", CVAR_ARCHIVE )->integer )
+		return;
+	if ( Cvar_VariableIntegerValue( "cg_drawFPS" ) )
+		Cvar_Set( "cg_drawFPS", "0" );
+	Cvar_Set( "cl_drawFPS", "1" );
+	Cvar_Set( "cl_riscosDrawFPS", "1" );
+}
 #endif
 
 /*
@@ -3811,6 +3830,7 @@ void CL_Init( void ) {
 
 #ifdef __riscos__
 	CL_RISCOS_PadBindings();
+	CL_RISCOS_DrawFPS();
 #endif
 
 	Com_Printf( "----- Client Initialization Complete -----\n" );

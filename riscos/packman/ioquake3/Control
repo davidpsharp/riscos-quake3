@@ -3,8 +3,8 @@ Priority: Optional
 Section: Games
 Maintainer: David Sharp <22786950+davidpsharp@users.noreply.github.com>
 Standards-Version: 0.6.0
-Version: 0.2.2-2
-Depends: SharedUnixLibrary (>= 1.16), ARMEABISupport (>= 1.03), SharedLibs, MesaLibs (>= 20.3.5.0.28), RISC3D (>= 0.13.0.5)
+Version: 0.2.13-1
+Depends: SharedUnixLibrary (>= 1.16), ARMEABISupport (>= 1.03), SharedLibs, MesaLibs (>= 20.3.5.0.28), RISC3D (>= 0.13.0.5), DRenderer (>= 0.56)
 Components: Apps.Games.!ioquake3 (Movable)
 Environment: vfp
 Homepage: https://davidsharp.com/riscos/quake3/
