@@ -1,10 +1,11 @@
 # ioquake3 for RISC OS
 
-Version 0.2.13 (15 Dec 2026). New since 0.2.2: USB game pads (through Richard Walker's
-USBJoystick, which comes with the game), smooth play in a window (every frame drawn reaches
-the screen), Andy Youll's shared SDL from !MesaLibs (so it needs !MesaLibs 20.3.5-28 or
-later), the mouse let go in a window's menus with Quake's own pointer over the window, and
-the version in the window's title bar.
+Version 0.2.14 (22 Dec 2026). New since 0.2.13: PackMan installs DigitalRenderer with the
+game (its sound needs it; without it, as on RISC OS Live as supplied, it was silent); maps
+load about 40% faster (pk3 files read in blocks, not a byte at a time: found after Andy
+Youll's RISC OS on Linux work showed level loading making many OS calls); a frame rate
+counter that changes twice a second (`cl_drawFPS`, on by default); the title bar says
+"ioquake3 0.2.14"; and ioquake3's upstream Huffman bounds fix.
 
 A port of [ioquake3](https://github.com/ioquake/ioq3) (Quake III Arena's engine)
 to RISC OS 5 on ARMv7 (Raspberry Pi 2 and later; tuned for the Pi 4). It draws with
@@ -80,7 +81,8 @@ RISC3D (Andrew Youll's GPU layer) has a driver: on a Pi 4
 full resolution). Without a driver it draws in software as before. Results and
 the issues seen are in `docs/risc3d-issues.md`.
 It needs !MesaLibs (20.3.5-28 or later) and !SharedLibs in `!Boot.Resources`, and
-`!RISC3D` there for the GPU. Tested with !MesaLibs 20.3.5-29 on a Pi 4, 15 Dec 2026.
+`!RISC3D` there for the GPU. Tested with !MesaLibs 20.3.5-29 on a Pi 4, 15 Dec 2026, and
+0.2.14 on a Pi 4 with the GPU, 22 Dec 2026.
 
 ## Getting the game data
 
@@ -99,7 +101,9 @@ ioquake3 is only the engine. The data:
   <https://ioquake3.org/extras/patch-data/> (`quake3-latest-pk3s.zip`). Without
   `q3key` the game asks for a CD key at each start, and Escape skips it. Leave
   out the PC's `q3config.cfg`. Tested with Steam's files in RoMac, 26 Nov 2026:
-  the intro movie, full menus and a map the demo hasn't (q3dm6) with bots.
+  the intro movie, full menus and a map the demo hasn't (q3dm6) with bots; and on a
+  Pi 4 with the GPU, 20-22 Dec 2026: q3dm6 with bots at about 82 fps full screen
+  (1280x800), map loads of 2.6-4.6 s, and the timedemo `four` at 63.4 fps.
   Team Arena (`missionpack`) hasn't been tried.
 - **OpenArena** (free, GPL and CC licensed): 0.8.8's `baseoa` pk3 files, from
   <https://openarena.ws> or its mirror,
@@ -162,6 +166,10 @@ The Pi 3 figures are from 0.2.11, the same drawing code. The Pi 2 figures (Corte
 interpreter (`vm_game`, `vm_cgame` and `vm_ui` 1) its window ran at 9.6. Before 0.2.5 a
 window dropped most of the frames drawn (EGL waited for the display each time); the game's own fps was
 fine but the window looked choppy.
+
+0.2.14 draws the same: the benchmark gave 204-205 fps in a 320x240 window on the Pi 4's
+GPU, as 0.2.13 did. It loads maps faster: on a Pi 4 with the full game, a whole map load
+(server and client) took 2.6-4.6 s, against 5.4-7.2 s with 0.2.13.
 
 **A window on a 64K-colour desktop** shows the right picture but is slower, as each
 frame is converted for the screen: on RoMac 63.9 fps at 960x720 (76.8 on a 16M desktop)
