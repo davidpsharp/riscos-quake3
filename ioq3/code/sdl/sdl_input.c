@@ -1263,6 +1263,22 @@ static void IN_ProcessEvents( void )
 						case SDL_BUTTON_X2:     b = K_MOUSE5;     break;
 						default:                b = K_AUX1 + ( e.button.button - SDL_BUTTON_X2 + 1 ) % 16; break;
 					}
+#ifdef __riscos__
+					// in_keyboardDebug 1: each mouse button, and what the game makes of
+					// it (a click that didn't fire in play: David, RoMac, 0.2.14)
+					if( in_keyboardDebug->integer )
+					{
+						Uint32 flags = SDL_GetWindowFlags( SDL_window );
+
+						Com_Printf( "mouse button %d %s: key %d (%s), mouse %s%s, focus%s%s, catcher %d, binding \"%s\"\n",
+							e.button.button, e.type == SDL_MOUSEBUTTONDOWN ? "down" : "up", b,
+							keys[b].down ? "was down" : "was up",
+							mouseActive ? "grabbed" : "free", menuPointer ? " (menu pointer)" : "",
+							( flags & SDL_WINDOW_INPUT_FOCUS ) ? " input" : "",
+							( flags & SDL_WINDOW_MOUSE_FOCUS ) ? " mouse" : "",
+							Key_GetCatcher( ), Key_GetBinding( b ) ? Key_GetBinding( b ) : "" );
+					}
+#endif
 					Com_QueueEvent( in_eventTime, SE_KEY, b,
 						( e.type == SDL_MOUSEBUTTONDOWN ? qtrue : qfalse ), 0, NULL );
 				}
@@ -1340,8 +1356,16 @@ static void IN_ProcessEvents( void )
 					case SDL_WINDOWEVENT_MINIMIZED:    Cvar_SetValue( "com_minimized", 1 ); break;
 					case SDL_WINDOWEVENT_RESTORED:
 					case SDL_WINDOWEVENT_MAXIMIZED:    Cvar_SetValue( "com_minimized", 0 ); break;
-					case SDL_WINDOWEVENT_FOCUS_LOST:   Cvar_SetValue( "com_unfocused", 1 ); break;
-					case SDL_WINDOWEVENT_FOCUS_GAINED: Cvar_SetValue( "com_unfocused", 0 ); break;
+					case SDL_WINDOWEVENT_FOCUS_LOST:   Cvar_SetValue( "com_unfocused", 1 );
+#ifdef __riscos__
+						if( in_keyboardDebug->integer ) Com_Printf( "window: input focus lost\n" );
+#endif
+						break;
+					case SDL_WINDOWEVENT_FOCUS_GAINED: Cvar_SetValue( "com_unfocused", 0 );
+#ifdef __riscos__
+						if( in_keyboardDebug->integer ) Com_Printf( "window: input focus gained\n" );
+#endif
+						break;
 				}
 				break;
 

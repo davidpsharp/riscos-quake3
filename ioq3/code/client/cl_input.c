@@ -85,6 +85,11 @@ void IN_KeyDown( kbutton_t *b ) {
 	}
 
 	if ( k == b->down[0] || k == b->down[1] ) {
+#ifdef __riscos__
+		if ( Cvar_VariableIntegerValue( "in_keyboardDebug" ) )
+			Com_Printf( "%s %s: key %d already down (held %d, %d; active %d)\n",
+				Cmd_Argv(0), Cmd_Argv(1), k, b->down[0], b->down[1], b->active );
+#endif
 		return;		// repeating key
 	}
 	
@@ -98,6 +103,11 @@ void IN_KeyDown( kbutton_t *b ) {
 	}
 	
 	if ( b->active ) {
+#ifdef __riscos__
+		if ( Cvar_VariableIntegerValue( "in_keyboardDebug" ) )
+			Com_Printf( "%s %s: button already active (held %d, %d)\n",
+				Cmd_Argv(0), Cmd_Argv(1), b->down[0], b->down[1] );
+#endif
 		return;		// still down
 	}
 

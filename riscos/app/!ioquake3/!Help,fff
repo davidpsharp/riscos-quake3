@@ -1,11 +1,20 @@
 ioquake3 for RISC OS
 ====================
-Version 0.2.14 (22 Dec 2026)
+Version 0.2.15 (23 Dec 2026)
 
 Quake III Arena's engine (ioquake3), for RISC OS 5 on a Raspberry Pi 2 or
 later (best on a Pi 4). With RISC3D (a Pi 4's GPU, or RoMac on a Mac) the
 GPU draws it at full size; without, the processor draws it with
 riscos-mesa's OpenGL at a low resolution scaled up to fill the screen.
+
+New in 0.2.15: on RoMac the game draws about twice as fast (it sent
+the GPU each corner of each triangle as a call of its own).
+A game pad's D-pad and other buttons are right on pads
+the game has no layout for (an Xbox One pad on RoWin, say). Before, the
+D-pad's up went down in the menus and down did nothing, the left shoulder
+button acted as the right one, and Start as a stick press. Also,
+in_keyboardDebug 1 (in the console) logs each mouse button and whether
+the game took it, to stderr and qconsole.log.
 
 New in 0.2.14: PackMan installs DigitalRenderer with the game, which
 its sound needs (without it the game is silent). Maps load faster:

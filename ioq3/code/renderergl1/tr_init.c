@@ -974,7 +974,14 @@ void GfxInfo_f( void )
 		ri.Printf( PRINT_ALL, "rendering primitives: " );
 		primitives = r_primitives->integer;
 		if ( primitives == 0 ) {
+#ifdef __riscos__
+			// one glDrawElements whether or not there are compiled vertex arrays:
+			// RISC3D on RoMac has none, and a call per vertex (through
+			// glArrayElement) cost it over half its frame rate
+			if ( 1 ) {
+#else
 			if ( qglLockArraysEXT ) {
+#endif
 				primitives = 2;
 			} else {
 				primitives = 1;

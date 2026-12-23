@@ -1,11 +1,15 @@
 # ioquake3 for RISC OS
 
-Version 0.2.14 (22 Dec 2026). New since 0.2.13: PackMan installs DigitalRenderer with the
-game (its sound needs it; without it, as on RISC OS Live as supplied, it was silent); maps
-load about 40% faster (pk3 files read in blocks, not a byte at a time: found after Andy
+Version 0.2.15 (23 Dec 2026). New since 0.2.14: about twice as fast on RoMac (151-178 fps
+in the 960x720 benchmark, was 81-85), as it no longer sends the GPU each corner of each
+triangle as a call of its own; a game pad's D-pad and other buttons are right on pads with no
+known layout (an Xbox One pad on RoWin: the D-pad's up went down in the menus); and
+`in_keyboardDebug 1` also logs mouse buttons.
+
+0.2.14 (22 Dec 2026): PackMan installs DigitalRenderer with the game (its sound needs it);
+maps load about 40% faster (pk3 files read in blocks, not a byte at a time: found after Andy
 Youll's RISC OS on Linux work showed level loading making many OS calls); a frame rate
-counter that changes twice a second (`cl_drawFPS`, on by default); the title bar says
-"ioquake3 0.2.14"; and ioquake3's upstream Huffman bounds fix.
+counter that changes twice a second (`cl_drawFPS`, on by default).
 
 A port of [ioquake3](https://github.com/ioquake/ioq3) (Quake III Arena's engine)
 to RISC OS 5 on ARMv7 (Raspberry Pi 2 and later; tuned for the Pi 4). It draws with
@@ -170,6 +174,14 @@ fine but the window looked choppy.
 0.2.14 draws the same: the benchmark gave 204-205 fps in a 320x240 window on the Pi 4's
 GPU, as 0.2.13 did. It loads maps faster: on a Pi 4 with the full game, a whole map load
 (server and client) took 2.6-4.6 s, against 5.4-7.2 s with 0.2.13.
+
+0.2.15 draws with one `glDrawElements` per batch everywhere. ioquake3 did that only when the
+driver offered compiled vertex arrays, which RISC3D on RoMac doesn't, so there it had made a
+call per vertex. RoMac, 960x720 window: 151.1 and 177.6 fps (81.2 and 84.7 the old way, run
+alternately), 480x300: 146.8. A Pi 4 already drew this way, so it's unchanged: 141.2 and
+142.8 at 960x720, 194.6 at 480x300 (23 Dec 2026). That Pi 4 was as fast with 0.2.13 (143.8
+and 151.2 at 960x720, 13 Dec); the 76.5 in the table above is from another Pi 4, slower for
+a reason not yet known.
 
 **A window on a 64K-colour desktop** shows the right picture but is slower, as each
 frame is converted for the screen: on RoMac 63.9 fps at 960x720 (76.8 on a 16M desktop)
