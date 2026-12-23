@@ -1,8 +1,13 @@
 # ioquake3 for RISC OS
 
-Version 0.2.15 (23 Dec 2026). New since 0.2.14: about twice as fast on RoMac (151-178 fps
-in the 960x720 benchmark, was 81-85), as it no longer sends the GPU each corner of each
-triangle as a call of its own; a game pad's D-pad and other buttons are right on pads with no
+Version 0.2.16 (23 Dec 2026). New since 0.2.15: steadier on RoMac. The game's clock could
+step back by up to 10 ms there, and the game then waited for it to catch up; in one RoMac
+session that held 0.2.15 to 120-128 fps in the 960x720 benchmark, against 198-206 for 0.2.16.
+Now the clock never goes back. (On a freshly started RoMac both ran about 200 fps; on a Pi 4
+there is no difference.) It also asks RISC OS for the time with 2 calls instead of 3 or more.
+
+0.2.15 (23 Dec 2026): about twice as fast on RoMac (151-178 fps in the 960x720 benchmark, was
+81-85), as it no longer sends the GPU each corner of each triangle as a call of its own; a game pad's D-pad and other buttons are right on pads with no
 known layout (an Xbox One pad on RoWin: the D-pad's up went down in the menus); and
 `in_keyboardDebug 1` also logs mouse buttons.
 
@@ -182,6 +187,17 @@ alternately), 480x300: 146.8. A Pi 4 already drew this way, so it's unchanged: 1
 142.8 at 960x720, 194.6 at 480x300 (23 Dec 2026). That Pi 4 was as fast with 0.2.13 (143.8
 and 151.2 at 960x720, 13 Dec); the 76.5 in the table above is from another Pi 4, slower for
 a reason not yet known.
+
+0.2.16's clock: Quake asks for the time about 25 times a frame. On RISC OS that's the
+centisecond count (OS_ReadMonotonicTime) plus the HAL's counter 0 for the microseconds; 0.2.15
+read the centisecond twice around the counter and tried again if it had ticked, and on RoMac,
+whose counter can restart before the centisecond count goes up, the result could step back by
+up to 10 ms (timedemo frame times as low as -7 ms). `Com_Frame` sleeps until the clock passes
+the frame's start, so a step back can idle the game. 0.2.16 reads each once and never returns
+less than the time before. RoMac, 960x720 window, alternated in one session: 120-128 fps with
+the old clock, 198-206 with the new; 480x300: 107 and 155. After restarting RoMac, alternated
+and then with the two builds swapped between folders: 0.2.15 190-221, 0.2.16 165-217, so the
+step backs don't always cost. Pi 4: no measurable difference.
 
 **A window on a 64K-colour desktop** shows the right picture but is slower, as each
 frame is converted for the screen: on RoMac 63.9 fps at 960x720 (76.8 on a 16M desktop)

@@ -533,12 +533,20 @@ int curtime;
 
 /* UnixLib's gettimeofday counts in centiseconds. The HAL's counter 0 counts
    down from its period to 0 once a centisecond, so the monotonic centisecond
-   count plus how far the counter has got gives microseconds. */
+   count plus how far the counter has got gives microseconds. Two SWIs a call
+   (the engine asks about 25 times a frame): if the centisecond ticks between
+   them, the result is up to a centisecond early, so it is never allowed to
+   go back. That matters most on RoMac and RoWin, whose counter can restart
+   before the centisecond count goes up: the clock stepped back by up to
+   10 ms, and Com_Frame slept until it caught up (in one RoMac session
+   0.2.15 ran about 40% slower than this; after a restart it didn't). */
 static unsigned int riscos_counterRate, riscos_counterPeriod;
 
 static unsigned long long Sys_RISCOS_Microseconds( void )
 {
-	unsigned int cs1, cs2, count;
+	static unsigned long long last;
+	unsigned long long now;
+	unsigned int cs, count = 0;
 
 	if ( !riscos_counterRate )
 	{
@@ -551,20 +559,19 @@ static unsigned long long Sys_RISCOS_Microseconds( void )
 		}
 	}
 
-	do
+	_swix( OS_ReadMonotonicTime, _OUT(0), &cs );
+	now = (unsigned long long)cs * 10000;
+	if ( riscos_counterPeriod )
 	{
-		_swix( OS_ReadMonotonicTime, _OUT(0), &cs1 );
-		count = 0;
-		if ( riscos_counterPeriod )
-			_swix( OS_Hardware, _IN(0)|_INR(8,9)|_OUT(0), 0, 0, 21, &count );
-		_swix( OS_ReadMonotonicTime, _OUT(0), &cs2 );
-	} while ( cs1 != cs2 );
+		_swix( OS_Hardware, _IN(0)|_INR(8,9)|_OUT(0), 0, 0, 21, &count );
+		if ( count <= riscos_counterPeriod )
+			now += (unsigned long long)( riscos_counterPeriod - count ) * 1000000 / riscos_counterRate;
+	}
 
-	if ( !riscos_counterPeriod || count > riscos_counterPeriod )
-		return (unsigned long long)cs1 * 10000;
-
-	return (unsigned long long)cs1 * 10000 +
-		(unsigned long long)( riscos_counterPeriod - count ) * 1000000 / riscos_counterRate;
+	if ( now < last )
+		now = last;
+	last = now;
+	return now;
 }
 
 int Sys_Milliseconds (void)

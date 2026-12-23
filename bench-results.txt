@@ -330,3 +330,76 @@
 08:57 romac-q3 0.2.15 release 16M window 960x720: 833 frames 6.5 seconds 128.6 fps 3.0/7.8/74.0/4.4 ms
 08:57 romac-q3 0.2.15 release 16M window 960x720: 833 frames 4.6 seconds 179.9 fps 3.0/5.6/108.0/4.1 ms
 08:57 romac-q3 0.2.15 release 16M window 960x720: 833 frames 4.2 seconds 200.2 fps 3.0/5.0/23.0/1.5 ms
+08:58 romac-q3 0.2.15 fpslog window 960x720: 833 frames 7.3 seconds 113.6 fps -7.0/8.8/65.0/26.9 ms
+08:59 romac-q3 0.2.15 fpslog window 320x240: 833 frames 9.2 seconds 90.7 fps -7.0/11.0/36.0/39.9 ms
+08:59 romac-q3 0.2.15 fpslog window 160x120: 833 frames 8.3 seconds 100.8 fps -7.0/9.9/85.0/27.0 ms
+09:01 pi4-plato 0.2.15 16M window 960x720: 833 frames 6.4 seconds 130.1 fps 4.0/7.7/94.0/9.3 ms
+09:01 pi4-plato 0.2.15 16M window 960x720: 833 frames 6.4 seconds 130.9 fps 4.0/7.6/94.0/8.6 ms
+09:02 romac-q3 rol-run prof warmup: 833 frames 6.8 seconds 122.8 fps -7.0/8.1/72.0/30.6 ms
+09:02 pi4-plato 0.2.15 16M window 480x300: 833 frames 4.5 seconds 186.3 fps 2.0/5.4/31.0/2.0 ms
+09:02 romac-q3 rol-run prof 0.2.15-3 x3: 833 frames 6.8 seconds 122.9 fps -5.0/8.1/36.0/28.2 ms
+09:03 romac-q3 rol-run prof warmup: 833 frames 7.0 seconds 118.9 fps -6.0/8.4/76.0/42.0 ms
+09:04 romac-q3 rol-run prof 0.2.15-3 x3 prebuilt: 833 frames 7.2 seconds 115.0 fps -6.0/8.7/61.0/32.8 ms
+09:07 pi4-plato TEMPCOUNT clock calls 960x720: 833 frames 6.4 seconds 130.5 fps 4.0/7.7/93.0/8.8 ms
+09:08 pi4-plato 2-SWI clock 16M window 960x720: 833 frames 6.2 seconds 133.9 fps 4.0/7.5/93.0/8.2 ms
+09:08 pi4-plato 2-SWI clock 16M window 960x720: 833 frames 6.2 seconds 134.7 fps 3.0/7.4/96.0/8.4 ms
+09:09 pi4-plato 2-SWI clock 16M window 480x300: 833 frames 4.4 seconds 191.5 fps 2.0/5.2/23.0/1.6 ms
+09:11 romac-q3 warm-up: 833 frames 18.4 seconds 45.3 fps 1.0/22.1/188.0/12.4 ms
+09:12 romac-q3 0.2.15 old clock 960x720: 833 frames 6.8 seconds 121.6 fps -6.0/8.2/29.0/26.9 ms
+09:12 romac-q3 2-SWI clock 960x720: 833 frames 5.8 seconds 143.6 fps 1.0/7.0/63.0/3.8 ms
+09:12 romac-q3 0.2.15 old clock 960x720: 833 frames 6.6 seconds 127.1 fps -7.0/7.9/32.0/35.6 ms
+09:12 romac-q3 2-SWI clock 960x720: 833 frames 4.2 seconds 198.1 fps 1.0/5.0/15.0/1.9 ms
+09:13 romac-q3 0.2.15 old clock 960x720: 833 frames 7.0 seconds 119.8 fps -6.0/8.4/42.0/25.7 ms
+09:13 romac-q3 2-SWI clock 960x720: 833 frames 4.2 seconds 200.3 fps 1.0/5.0/34.0/2.3 ms
+09:13 romac-q3 2-SWI clock 960x720: 833 frames 4.1 seconds 201.6 fps 1.0/5.0/15.0/2.0 ms
+09:14 romac-q3 0.2.15 old clock 960x720: 833 frames 6.5 seconds 127.8 fps -7.0/7.8/45.0/40.9 ms
+09:14 romac-q3 2-SWI clock 960x720: 833 frames 4.0 seconds 206.2 fps 1.0/4.8/27.0/2.1 ms
+09:14 romac-q3 0.2.15 old clock 960x720: 833 frames 6.9 seconds 120.4 fps -7.0/8.3/19.0/30.4 ms
+09:15 romac-q3 2-SWI clock 480x300: 833 frames 5.4 seconds 155.3 fps 1.0/6.4/40.0/3.6 ms
+09:15 romac-q3 0.2.15 old clock 480x300: 833 frames 7.8 seconds 107.3 fps -6.0/9.3/83.0/24.6 ms
+09:16 romac-q3 0.2.16 package 960x720: 833 frames 4.1 seconds 202.8 fps 1.0/4.9/51.0/2.8 ms
+09:17 romac-q3 0.2.15 960x720 x4 (host sampling): 833 frames 7.8 seconds 107.3 fps -6.0/9.3/83.0/24.6 ms
+09:40 pi4-socrates 0.2.16 64K desktop 1280x800, window 960x720: 833 frames 5.3 seconds 158.3 fps 3.0/6.3/27.0/2.8 ms
+09:41 pi4-socrates 0.2.16 64K desktop 1280x800, window 960x720: 833 frames 5.2 seconds 160.1 fps 3.0/6.2/29.0/2.7 ms
+09:41 pi4-socrates 0.2.16 16M desktop 1280x800, window 960x720: 833 frames 5.5 seconds 152.5 fps 3.0/6.6/36.0/3.5 ms
+09:41 pi4-socrates 0.2.16 16M desktop 1280x800, window 960x720: 833 frames 5.5 seconds 152.3 fps 4.0/6.6/37.0/3.5 ms
+09:42 pi4-plato 0.2.16 16M desktop 1280x800, window 960x720: 833 frames 6.5 seconds 127.5 fps 3.0/7.8/115.0/10.4 ms
+09:42 pi4-plato 0.2.16 16M desktop 1280x800, window 960x720: 833 frames 6.2 seconds 134.1 fps 4.0/7.5/114.0/9.3 ms
+09:43 romac-q3 rol-run timerfix before: 833 frames 6.9 seconds 120.2 fps -5.0/8.3/82.0/22.8 ms
+09:44 romac-q3 rol-run timerfix before: 833 frames 20.5 seconds 40.6 fps -4.0/24.7/3100.0/17.1 ms
+09:44 romac-q3 inval warm-up: 833 frames 17.8 seconds 46.9 fps 6.0/21.3/176.0/10.6 ms
+09:45 romac-q3 inval warm-up 2: 833 frames 6.5 seconds 127.4 fps 3.0/7.8/77.0/4.4 ms
+10:23 pi4-plato V3DRender 0.60 window 960x720: 833 frames 5.7 seconds 145.5 fps 4.0/6.9/45.0/3.9 ms
+10:23 pi4-plato V3DRender 0.61 window 960x720: 833 frames 5.7 seconds 146.7 fps 4.0/6.8/39.0/3.5 ms
+10:23 pi4-plato V3DRender 0.62 window 960x720: 833 frames 5.8 seconds 144.8 fps 4.0/6.9/39.0/3.9 ms
+10:24 pi4-plato V3DRender 0.64 window 960x720: 833 frames 5.6 seconds 149.3 fps 4.0/6.7/35.0/2.7 ms
+10:24 pi4-plato V3DRender 0.65 window 960x720: 833 frames 5.7 seconds 146.2 fps 4.0/6.8/37.0/3.6 ms
+10:24 pi4-plato V3DRender 0.66 window 960x720: 833 frames 5.7 seconds 146.3 fps 3.0/6.8/37.0/3.5 ms
+10:25 pi4-plato V3DRender 0.60 window 960x720: 833 frames 5.6 seconds 147.9 fps 4.0/6.8/43.0/3.2 ms
+10:25 pi4-plato V3DRender 0.64 window 960x720: 833 frames 5.7 seconds 146.8 fps 3.0/6.8/37.0/3.6 ms
+10:26 pi4-plato V3DRender 0.66 window 960x720: 833 frames 5.7 seconds 146.0 fps 3.0/6.8/39.0/3.5 ms
+10:26 pi4-plato V3DRender 0.60 window 960x720: 833 frames 5.5 seconds 151.6 fps 3.0/6.6/28.0/2.2 ms
+10:27 pi4-plato V3DRender 0.64 (plato's own, reloaded) window 960x720: 833 frames 5.7 seconds 145.8 fps 3.0/6.9/38.0/3.6 ms
+10:27 pi4-plato V3DRender 0.64 (plato's own, reloaded) window 960x720: 833 frames 5.7 seconds 145.2 fps 3.0/6.9/42.0/3.8 ms
+10:28 pi4-plato V3DRender 0.60 full screen 1680x1050: 833 frames 16.8 seconds 49.5 fps 15.0/20.2/74.0/4.5 ms
+10:29 pi4-plato V3DRender 0.66 full screen 1680x1050: 833 frames 16.8 seconds 49.6 fps 15.0/20.2/68.0/4.9 ms
+10:29 pi4-plato V3DRender 0.60 full screen 1680x1050: 833 frames 17.1 seconds 48.8 fps 15.0/20.5/73.0/5.1 ms
+10:30 pi4-plato V3DRender 0.66 full screen 1680x1050: 833 frames 17.0 seconds 48.9 fps 15.0/20.5/68.0/5.2 ms
+10:30 pi4-plato V3DRender 0.64 full screen 1680x1050: 833 frames 17.0 seconds 49.0 fps 15.0/20.4/76.0/4.6 ms
+10:49 romac-q3 warm-up: NO RESULT
+11:06 romac-q3 recheck q314=0.2.15 960x720: NO RESULT
+11:24 romac-q3 recheck q3clk=0.2.16 960x720: NO RESULT
+11:42 romac-q3 recheck q314=0.2.15 960x720: NO RESULT
+11:43 romac-q3 recheck warm-up: 833 frames 6.3 seconds 131.4 fps -5.0/7.6/68.0/9.6 ms
+11:43 romac-q3 recheck q314=0.2.15 960x720: 833 frames 4.2 seconds 197.9 fps -6.0/5.1/34.0/14.9 ms
+11:43 romac-q3 recheck q3clk=0.2.16 960x720: 833 frames 5.1 seconds 164.7 fps 3.0/6.1/47.0/3.1 ms
+11:44 romac-q3 recheck q314=0.2.15 960x720: 833 frames 4.0 seconds 208.3 fps -7.0/4.8/29.0/12.2 ms
+11:44 romac-q3 recheck q3clk=0.2.16 960x720: 833 frames 3.8 seconds 216.6 fps 3.0/4.6/18.0/1.4 ms
+11:44 romac-q3 recheck q314=0.2.15 960x720: 833 frames 3.8 seconds 221.4 fps -5.0/4.5/31.0/8.7 ms
+11:44 romac-q3 recheck q3clk=0.2.16 960x720: 833 frames 4.0 seconds 207.8 fps 2.0/4.8/30.0/1.9 ms
+11:45 romac-q3 swapped q314=0.2.16 960x720: 833 frames 3.9 seconds 215.5 fps 3.0/4.6/12.0/1.2 ms
+11:45 romac-q3 swapped q3clk=0.2.15 960x720: 833 frames 4.1 seconds 203.5 fps 2.0/4.9/114.0/4.5 ms
+11:45 romac-q3 swapped q314=0.2.16 960x720: 833 frames 4.0 seconds 209.1 fps 3.0/4.8/90.0/3.5 ms
+11:45 romac-q3 swapped q3clk=0.2.15 960x720: 833 frames 4.4 seconds 189.3 fps 3.0/5.3/88.0/4.6 ms
+11:45 romac-q3 swapped q314=0.2.16 960x720: 833 frames 4.0 seconds 210.5 fps 3.0/4.8/29.0/1.8 ms
+11:46 romac-q3 swapped q3clk=0.2.15 960x720: 833 frames 3.8 seconds 216.5 fps 3.0/4.6/21.0/1.4 ms
