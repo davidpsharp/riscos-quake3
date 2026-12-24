@@ -403,3 +403,37 @@
 11:45 romac-q3 swapped q3clk=0.2.15 960x720: 833 frames 4.4 seconds 189.3 fps 3.0/5.3/88.0/4.6 ms
 11:45 romac-q3 swapped q314=0.2.16 960x720: 833 frames 4.0 seconds 210.5 fps 3.0/4.8/29.0/1.8 ms
 11:46 romac-q3 swapped q3clk=0.2.15 960x720: 833 frames 3.8 seconds 216.5 fps 3.0/4.6/21.0/1.4 ms
+16:10 romac-q3 stackpad 0 touch 0 960x720: 833 frames 8.1 seconds 103.0 fps 1.0/9.7/143.0/8.3 ms
+16:10 romac-q3 stackpad 32 touch 128 960x720: 833 frames 4.1 seconds 202.1 fps 1.0/4.9/21.0/2.1 ms
+16:11 romac-q3 stackpad 0 touch 0 960x720: 833 frames 4.9 seconds 170.3 fps 1.0/5.9/84.0/4.8 ms
+16:11 romac-q3 stackpad 0 touch 128 960x720: 833 frames 4.0 seconds 207.7 fps 1.0/4.8/19.0/2.1 ms
+16:11 romac-q3 stackpad 16 touch 0 960x720: 833 frames 5.2 seconds 159.3 fps 0.0/6.3/165.0/8.3 ms
+16:12 romac-q3 stackpad 32 touch 128 960x720: 833 frames 4.0 seconds 207.7 fps 1.0/4.8/19.0/2.5 ms
+16:12 romac-q3 stackpad 0 touch 0 960x720: 833 frames 4.3 seconds 195.8 fps 1.0/5.1/26.0/2.3 ms
+16:12 romac-q3 stackpad 0 touch 128 960x720: 833 frames 4.4 seconds 188.2 fps 0.0/5.3/100.0/4.8 ms
+16:12 romac-q3 stackpad 16 touch 0 960x720: 833 frames 3.9 seconds 214.0 fps 0.0/4.7/14.0/2.6 ms
+16:12 romac-q3 stackpad 32 touch 128 960x720: 833 frames 3.9 seconds 211.9 fps 0.0/4.7/12.0/2.8 ms
+16:13 romac-q3 fresh RoMac, stackpad 0 touch 0 960x720: 833 frames 6.7 seconds 125.2 fps 3.0/8.0/104.0/5.2 ms
+16:13 romac-q3 fresh RoMac, stackpad 32 touch 128 960x720: 833 frames 4.3 seconds 195.1 fps 2.0/5.1/46.0/3.8 ms
+16:14 romac-q3 fresh RoMac, stackpad 16 touch 0 960x720: 833 frames 3.9 seconds 211.0 fps 2.0/4.7/52.0/3.3 ms
+16:14 romac-q3 fresh RoMac, stackpad 0 touch 0 960x720: 833 frames 6.3 seconds 133.1 fps 3.0/7.5/82.0/4.4 ms
+16:14 romac-q3 fresh RoMac, stackpad 32 touch 128 960x720: 833 frames 3.7 seconds 225.8 fps 2.0/4.4/45.0/2.1 ms
+16:15 romac-q3 fresh RoMac, stackpad 16 touch 0 960x720: 833 frames 3.3 seconds 250.8 fps 1.0/4.0/30.0/1.6 ms
+16:15 romac-q3 fresh RoMac, stackpad 0 touch 0 960x720: 833 frames 6.0 seconds 138.2 fps 3.0/7.2/72.0/4.7 ms
+16:15 romac-q3 fresh RoMac, stackpad 32 touch 128 960x720: 833 frames 3.5 seconds 239.8 fps 1.0/4.2/40.0/2.6 ms
+16:16 romac-q3 fresh RoMac, stackpad 16 touch 0 960x720: 833 frames 3.2 seconds 263.9 fps 2.0/3.8/29.0/1.6 ms
+16:16 romac-q3 fresh RoMac, fault count, stackpad 0 960x720: 833 frames 6.0 seconds 138.8 fps 3.0/7.2/70.0/4.2 ms
+16:16 romac-q3 fresh RoMac, fault count, stackpad 16 960x720: 833 frames 3.5 seconds 234.9 fps 2.0/4.3/29.0/1.6 ms
+17:13 pi4-plato 0.2.17 test, stackpad 0, window 960x720: 833 frames 5.7 seconds 145.2 fps 4.0/6.9/39.0/3.6 ms
+17:13 pi4-plato 0.2.17 test, stackpad def, window 960x720: 833 frames 5.7 seconds 146.5 fps 4.0/6.8/37.0/3.4 ms
+17:14 pi4-plato 0.2.17 test, stackpad 0, window 960x720: 833 frames 5.7 seconds 146.1 fps 4.0/6.8/40.0/3.6 ms
+17:14 pi4-plato 0.2.17 test, stackpad def, window 960x720: 833 frames 5.7 seconds 146.2 fps 4.0/6.8/36.0/3.4 ms
+17:15 pi4-plato 0.2.17 test, stackpad 0, window 960x720: 833 frames 5.7 seconds 146.7 fps 4.0/6.8/39.0/3.3 ms
+17:15 pi4-plato 0.2.17 test, stackpad def, window 960x720: 833 frames 5.7 seconds 146.3 fps 3.0/6.8/41.0/3.6 ms
+17:21 romac-q3 0.2.17 test fresh RoMac, stackpad 0 960x720: 833 frames 6.4 seconds 131.1 fps 3.0/7.6/63.0/4.3 ms
+17:21 romac-q3 0.2.17 test fresh RoMac, stackpad def 960x720: 833 frames 3.3 seconds 250.6 fps 2.0/4.0/30.0/1.6 ms
+17:22 romac-q3 0.2.17 test fresh RoMac, stackpad 0 960x720: 833 frames 6.3 seconds 132.1 fps 3.0/7.6/65.0/4.3 ms
+17:22 romac-q3 0.2.17 test fresh RoMac, stackpad def 960x720: 833 frames 3.3 seconds 249.6 fps 2.0/4.0/27.0/1.6 ms
+17:22 romac-q3 0.2.17 test fresh RoMac, stackpad 0 960x720: 833 frames 6.4 seconds 130.5 fps 3.0/7.7/70.0/4.3 ms
+17:23 romac-q3 0.2.17 test fresh RoMac, stackpad def 960x720: 833 frames 3.6 seconds 229.3 fps 2.0/4.4/119.0/4.7 ms
+01:18 romac-q3 0.2.17 release build, fresh RoMac 960x720: 833 frames 15.5 seconds 53.7 fps 7.0/18.6/155.0/13.4 ms

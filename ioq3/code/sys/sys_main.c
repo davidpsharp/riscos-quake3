@@ -782,7 +782,36 @@ void Sys_SigHandler( int signal )
 main
 =================
 */
+#ifdef __riscos__
+/* RoMac maps memory in the Mac's 16 KB pages, RISC OS in 4 KB ones. The
+   main stack's top is the game's busiest memory, and RISC OS puts a
+   no-access page just above it: in one 16 KB Mac page with it, every access
+   to the stack's top traps, and RoMac retranslates the code that made it
+   (about 40% of the frame rate). Leaving the top 16 KB unused moves the
+   busy part into a Mac page of its own. ioquake3$StackPad (KB) overrides
+   the 16, for testing. */
+#include <alloca.h>
+static int Sys_Main( int argc, char **argv );
+
 int main( int argc, char **argv )
+{
+	const char *s = getenv( "ioquake3$StackPad" );
+	unsigned int pad = s ? (unsigned int)atoi( s ) : 16;
+	volatile char *p = pad ? alloca( pad * 1024 ) : NULL;
+	int r;
+
+	if ( p )
+		p[ 0 ] = 0;
+	r = Sys_Main( argc, argv );
+	if ( p )
+		p[ 1 ] = (char)r;	/* keeps the padding until Sys_Main returns */
+	return r;
+}
+
+static int Sys_Main( int argc, char **argv )
+#else
+int main( int argc, char **argv )
+#endif
 {
 	int   i;
 	char  commandLine[ MAX_STRING_CHARS ] = { 0 };

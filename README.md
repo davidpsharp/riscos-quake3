@@ -1,10 +1,17 @@
 # ioquake3 for RISC OS
 
-Version 0.2.16 (23 Dec 2026). New since 0.2.15: steadier on RoMac. The game's clock could
-step back by up to 10 ms there, and the game then waited for it to catch up; in one RoMac
-session that held 0.2.15 to 120-128 fps in the 960x720 benchmark, against 198-206 for 0.2.16.
-Now the clock never goes back. (On a freshly started RoMac both ran about 200 fps; on a Pi 4
-there is no difference.) It also asks RISC OS for the time with 2 calls instead of 3 or more.
+Version 0.2.17 (24 Dec 2026). New since 0.2.16: about 1.9 times as fast on RoMac (229-264
+fps in the 960x720 benchmark, was 130-132 on a freshly started RoMac), and steady from run to
+run. RoMac maps memory in the Mac's 16 KB pages, and RISC OS puts a no-access page just above
+the top of the game's stack, its busiest memory; in one 16 KB page with it, every access to the
+stack's top trapped. The game now leaves the top 16 KB of its stack unused (the system variable
+`ioquake3$StackPad`, in KB, changes that; 0 turns it off). No change on a Pi 4 (145-147 either
+way) or RoWin.
+
+0.2.16 (23 Dec 2026): the game's clock never steps back (on RoMac it could, by up to 10 ms),
+and it asks RISC OS for the time with 2 calls instead of 3 or more. Its notes called it
+steadier on RoMac; the run-to-run swings it was credited with came from the stack trap that
+0.2.17 avoids.
 
 0.2.15 (23 Dec 2026): about twice as fast on RoMac (151-178 fps in the 960x720 benchmark, was
 81-85), as it no longer sends the GPU each corner of each triangle as a call of its own; a game pad's D-pad and other buttons are right on pads with no
@@ -198,6 +205,15 @@ less than the time before. RoMac, 960x720 window, alternated in one session: 120
 the old clock, 198-206 with the new; 480x300: 107 and 155. After restarting RoMac, alternated
 and then with the two builds swapped between folders: 0.2.15 190-221, 0.2.16 165-217, so the
 step backs don't always cost. Pi 4: no measurable difference.
+
+0.2.17's stack padding: rol-run found the cause of RoMac's CPU cost and its run-to-run swings.
+The main stack's top page shares a 16 KB Mac page with the no-access guard page RISC OS maps
+above it, so RoMac's fast memory path makes the whole Mac page no-access: about 62,000 traps in
+the demo, each making RoMac recompile the code that trapped (30-45% of its time). The page can't
+just be opened up, as RISC OS grows the stack through such faults. `main` now allocas 16 KB
+before calling the real main, so the busy frames sit in a Mac page of their own. Freshly
+restarted RoMac for every run, 960x720, alternated: padding off 131, 132, 131 fps; 16 KB
+229, 250, 251 (earlier, 125-138 against 211-264). Pi 4: 145-147 either way.
 
 **A window on a 64K-colour desktop** shows the right picture but is slower, as each
 frame is converted for the screen: on RoMac 63.9 fps at 960x720 (76.8 on a 16M desktop)
