@@ -574,6 +574,39 @@ static unsigned long long Sys_RISCOS_Microseconds( void )
 	return now;
 }
 
+/* Wait for up to msec ms without spinning, so the processor (and RoMac's
+   host) can rest: Com_Frame used select() with a timeout, which RISC OS
+   spends in a busy loop, so capping the frame rate took more power than
+   not capping it. Portable_Idle waits for the next interrupt, and the
+   centisecond tick is one, so we idle only while that tick will come
+   before the deadline; the rest (under 10 ms) the caller spins as before. */
+void Sys_RISCOS_Idle( int msec )
+{
+	static int noIdle;
+	unsigned long long until = Sys_RISCOS_Microseconds() + (unsigned long long)msec * 1000;
+
+	while ( !noIdle )
+	{
+		unsigned long long now = Sys_RISCOS_Microseconds(), toTick;
+		unsigned int count = 0;
+
+		if ( now >= until )
+			return;
+		if ( riscos_counterPeriod )
+		{
+			if ( _swix( OS_Hardware, _IN(0)|_INR(8,9)|_OUT(0), 0, 0, 21, &count ) || count > riscos_counterPeriod )
+				return;
+			toTick = (unsigned long long)count * 1000000 / riscos_counterRate;
+		}
+		else
+			toTick = 10000;	/* no counter: assume a whole centisecond */
+		if ( now + toTick > until )
+			return;
+		if ( _swix( 0x42FC6 /* Portable_Idle */, 0 ) )
+			noIdle = 1;
+	}
+}
+
 int Sys_Milliseconds (void)
 {
 	static unsigned long long base;

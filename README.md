@@ -1,6 +1,12 @@
 # ioquake3 for RISC OS
 
-Version 0.2.17 (24 Dec 2026). New since 0.2.16: about 1.9 times as fast on RoMac (229-264
+Version 0.2.18 (24 Dec 2026). New since 0.2.17: the frame rate is no longer capped at 85 by
+default, so the counter shows what the machine can do (settings saved with the old 85 change
+once). To cap it, type `com_maxfps 85` (or another rate) in the console. When capped, the game
+now lets the processor rest between frames instead of spinning: on RoMac at 85 fps, macOS's
+energy figure for RoMac fell from about 90 to about 63.
+
+0.2.17 (24 Dec 2026): about 1.9 times as fast on RoMac (229-264
 fps in the 960x720 benchmark, was 130-132 on a freshly started RoMac), and steady from run to
 run. RoMac maps memory in the Mac's 16 KB pages, and RISC OS puts a no-access page just above
 the top of the game's stack, its busiest memory; in one 16 KB page with it, every access to the

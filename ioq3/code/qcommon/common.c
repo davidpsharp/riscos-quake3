@@ -2465,8 +2465,14 @@ void Com_ExecuteCfg(void)
 			if(!Q_stricmp(Cvar_VariableString("in_joystickUseAnalog"), "0"))
 				Cvar_Set("in_joystickUseAnalog", "1");
 		}
-		Cvar_Get("com_riscosConfig", "3", CVAR_ARCHIVE);
-		Cvar_Set("com_riscosConfig", "3");
+		// 0.2.18: uncapped frame rate (it was 85, and every config saved that)
+		if(Cvar_VariableIntegerValue("com_riscosConfig") < 4)
+		{
+			if(!Q_stricmp(Cvar_VariableString("com_maxfps"), "85"))
+				Cvar_Set("com_maxfps", "0");
+		}
+		Cvar_Get("com_riscosConfig", "4", CVAR_ARCHIVE);
+		Cvar_Set("com_riscosConfig", "4");
 		Com_RISCOS_DrawingDefaults();
 #endif
 		Cbuf_ExecuteText(EXEC_NOW, "exec autoexec.cfg\n");
@@ -2843,10 +2849,12 @@ void Com_Init( char *commandLine ) {
 	// init commands and vars
 	//
 	com_altivec = Cvar_Get ("com_altivec", "1", CVAR_ARCHIVE);
-#ifdef __EMSCRIPTEN__
+#if defined(__EMSCRIPTEN__) || defined(__riscos__)
 	// Under Emscripten the browser handles throttling the frame rate.
 	// Manual framerate throttling interacts poorly with Emscripten's
 	// browser-driven event loop. So default throttling to off.
+	// On RISC OS uncapped too, to show what the machine can do (!Help
+	// says how to cap it: com_maxfps 85 uses less power).
 	com_maxfps = Cvar_Get ("com_maxfps", "0", CVAR_ARCHIVE);
 #else
 	com_maxfps = Cvar_Get ("com_maxfps", "85", CVAR_ARCHIVE);
@@ -3253,8 +3261,18 @@ void Com_Frame( void ) {
 		
 		if(com_busyWait->integer || timeVal < 1)
 			NET_Sleep(0);
+#ifdef __riscos__
+		else
+		{
+			// select() with a timeout busy-waits on RISC OS: poll the
+			// network, then let the processor rest until nearly time
+			NET_Sleep(0);
+			Sys_RISCOS_Idle(timeVal - 1);
+		}
+#else
 		else
 			NET_Sleep(timeVal - 1);
+#endif
 	} while(Com_TimeVal(minMsec));
 	
 	IN_Frame();
