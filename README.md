@@ -1,33 +1,7 @@
 # ioquake3 for RISC OS
 
-Version 0.2.18 (24 Dec 2026). New since 0.2.17: the frame rate is no longer capped at 85 by
-default, so the counter shows what the machine can do (settings saved with the old 85 change
-once). To cap it, type `com_maxfps 85` (or another rate) in the console. When capped, the game
-now lets the processor rest between frames instead of spinning: on RoMac at 85 fps, macOS's
-energy figure for RoMac fell from about 90 to about 63.
-
-0.2.17 (24 Dec 2026): about 1.9 times as fast on RoMac (229-264
-fps in the 960x720 benchmark, was 130-132 on a freshly started RoMac), and steady from run to
-run. RoMac maps memory in the Mac's 16 KB pages, and RISC OS puts a no-access page just above
-the top of the game's stack, its busiest memory; in one 16 KB page with it, every access to the
-stack's top trapped. The game now leaves the top 16 KB of its stack unused (the system variable
-`ioquake3$StackPad`, in KB, changes that; 0 turns it off). No change on a Pi 4 (145-147 either
-way) or RoWin.
-
-0.2.16 (23 Dec 2026): the game's clock never steps back (on RoMac it could, by up to 10 ms),
-and it asks RISC OS for the time with 2 calls instead of 3 or more. Its notes called it
-steadier on RoMac; the run-to-run swings it was credited with came from the stack trap that
-0.2.17 avoids.
-
-0.2.15 (23 Dec 2026): about twice as fast on RoMac (151-178 fps in the 960x720 benchmark, was
-81-85), as it no longer sends the GPU each corner of each triangle as a call of its own; a game pad's D-pad and other buttons are right on pads with no
-known layout (an Xbox One pad on RoWin: the D-pad's up went down in the menus); and
-`in_keyboardDebug 1` also logs mouse buttons.
-
-0.2.14 (22 Dec 2026): PackMan installs DigitalRenderer with the game (its sound needs it);
-maps load about 40% faster (pk3 files read in blocks, not a byte at a time: found after Andy
-Youll's RISC OS on Linux work showed level loading making many OS calls); a frame rate
-counter that changes twice a second (`cl_drawFPS`, on by default).
+Version 0.2.18 (24 Dec 2026). What changed in each version is under [Changes](#changes) at the
+end, and on the [releases page](https://github.com/davidpsharp/riscos-quake3/releases).
 
 A port of [ioquake3](https://github.com/ioquake/ioq3) (Quake III Arena's engine)
 to RISC OS 5 on ARMv7 (Raspberry Pi 2 and later; tuned for the Pi 4). It draws with
@@ -375,3 +349,36 @@ Also looked at, afternoon of the same day:
   (about 1.3 ms a frame on a Pi 4; nothing measurable on a Pi 2).
 - **A window on a 64K-colour desktop** is slower than on a 16M-colour one, as each frame is
   converted for the screen ([Performance](#performance)). Full screen isn't affected.
+
+## Changes
+
+Recent versions; the [releases page](https://github.com/davidpsharp/riscos-quake3/releases) has every one.
+
+0.2.18 (24 Dec 2026): the frame rate is no longer capped at 85 by
+default, so the counter shows what the machine can do (settings saved with the old 85 change
+once). To cap it, type `com_maxfps 85` (or another rate) in the console. When capped, the game
+now lets the processor rest between frames instead of spinning: on RoMac at 85 fps, macOS's
+energy figure for RoMac fell from about 90 to about 63.
+
+0.2.17 (24 Dec 2026): about 1.9 times as fast on RoMac (229-264
+fps in the 960x720 benchmark, was 130-132 on a freshly started RoMac), and steady from run to
+run. RoMac maps memory in the Mac's 16 KB pages, and RISC OS puts a no-access page just above
+the top of the game's stack, its busiest memory; in one 16 KB page with it, every access to the
+stack's top trapped. The game now leaves the top 16 KB of its stack unused (the system variable
+`ioquake3$StackPad`, in KB, changes that; 0 turns it off). No change on a Pi 4 (145-147 either
+way) or RoWin.
+
+0.2.16 (23 Dec 2026): the game's clock never steps back (on RoMac it could, by up to 10 ms),
+and it asks RISC OS for the time with 2 calls instead of 3 or more. Its notes called it
+steadier on RoMac; the run-to-run swings it was credited with came from the stack trap that
+0.2.17 avoids.
+
+0.2.15 (23 Dec 2026): about twice as fast on RoMac (151-178 fps in the 960x720 benchmark, was
+81-85), as it no longer sends the GPU each corner of each triangle as a call of its own; a game pad's D-pad and other buttons are right on pads with no
+known layout (an Xbox One pad on RoWin: the D-pad's up went down in the menus); and
+`in_keyboardDebug 1` also logs mouse buttons.
+
+0.2.14 (22 Dec 2026): PackMan installs DigitalRenderer with the game (its sound needs it);
+maps load about 40% faster (pk3 files read in blocks, not a byte at a time: found after Andy
+Youll's RISC OS on Linux work showed level loading making many OS calls); a frame rate
+counter that changes twice a second (`cl_drawFPS`, on by default).
