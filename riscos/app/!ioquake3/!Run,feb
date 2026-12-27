@@ -13,8 +13,8 @@ RMEnsure ARMEABISupport 1.03 Error ioquake3 needs ARMEABISupport 1.03 or later (
 RMEnsure PThreadTicker 0.03 RMLoad <ioquake3$Dir>.PThrTicker
 | Game pads: Richard Walker's USBJoystick, from !System if it's there, else the app's copy
 | (ioquake3$NoJoystick set: neither)
-If "<ioquake3$NoJoystick>"="" Then RMEnsure USBJoystick 0.26 IfThere System:Modules.USBJoystick Then RMLoad System:Modules.USBJoystick
-If "<ioquake3$NoJoystick>"="" Then RMEnsure USBJoystick 0.26 RMLoad <ioquake3$Dir>.USBJoystick
+If "<ioquake3$NoJoystick>"="" Then RMEnsure USBJoystick 0.27 IfThere System:Modules.USBJoystick Then RMLoad System:Modules.USBJoystick
+If "<ioquake3$NoJoystick>"="" Then RMEnsure USBJoystick 0.27 RMLoad <ioquake3$Dir>.USBJoystick
 
 | --- OpenGL: !RunImage is an ELF program that loads riscos-mesa's libraries
 | (OpenGL, EGL, GLU, the Pi 4 GPU library) from !MesaLibs, through !SharedLibs'
@@ -26,6 +26,13 @@ Set ioquake3$SO2 0
 IfThere SharedLibs:lib.ld-riscos-eabihf/so Then Set ioquake3$SO2 1
 If <ioquake3$SO2>=0 Then Error ioquake3 needs !SharedLibs (from PackMan) in !Boot.Resources, then a restart
 Unset ioquake3$SO2
+| RISC3D loads at start-up from !Boot.Resources. Just installed by PackMan, it's on disc but
+| not loaded until RISC OS restarts, and the game then dies as it opens its window
+| (EMT trap). So stop here with a message, before the launcher offers the download.
+Set ioquake3$R3D 0
+IfThere Boot:Resources.!RISC3D.RISC3D Then Set ioquake3$R3D 1
+If <ioquake3$R3D>=1 Then RMEnsure RISC3D 0.00 Error ioquake3 needs a restart of RISC OS first, to start RISC3D (just installed)
+Unset ioquake3$R3D
 Set ioquake3$LD$Env "LD_LIBRARY_PATH=/MesaLibs:"
 
 | --- Sound: SharedSoundBuffer if it's in !System, else DigitalRenderer.

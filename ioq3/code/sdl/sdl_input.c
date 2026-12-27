@@ -66,6 +66,10 @@ static cvar_t *in_nograb;
 static cvar_t *in_joystick          = NULL;
 static cvar_t *in_joystickThreshold = NULL;
 static cvar_t *in_joystickNo        = NULL;
+#ifdef __riscos__
+static cvar_t *in_rumble            = NULL;
+static int    in_padUsed            = -1000000;	// when the pad was last used (Sys_Milliseconds)
+#endif
 static cvar_t *in_joystickUseAnalog = NULL;
 
 static int vidRestartTime = 0;
@@ -628,6 +632,10 @@ static void IN_InitJoystick( void )
 	}
 
 	in_joystickNo = Cvar_Get( "in_joystickNo", "0", CVAR_ARCHIVE );
+#ifdef __riscos__
+	in_rumble = Cvar_Get( "in_rumble", "1", CVAR_ARCHIVE );
+	Cvar_SetDescription( in_rumble, "Game pad rumble strength, 0 to 1 (0: off). in_rumbleFire 0 turns off the rumble when you fire." );
+#endif
 	if( in_joystickNo->integer < 0 || in_joystickNo->integer >= total )
 		Cvar_Set( "in_joystickNo", "0" );
 
@@ -648,6 +656,10 @@ static void IN_InitJoystick( void )
 
 	if (SDL_IsGameController(in_joystickNo->integer))
 		gamepad = SDL_GameControllerOpen(in_joystickNo->integer);
+#ifdef __riscos__
+	if (gamepad)
+		in_padUsed = Sys_Milliseconds();	// a pad just plugged in or found at start counts as in use
+#endif
 
 	Com_DPrintf( "Joystick %d opened\n", in_joystickNo->integer );
 	Com_DPrintf( "Name:       %s\n", SDL_JoystickNameForIndex(in_joystickNo->integer) );
@@ -804,6 +816,31 @@ static keyNum_t IN_KeyFor( SDL_GameControllerButton sdlButton )
 	return 0;
 }
 
+#ifdef __riscos__
+/*
+===============
+IN_Rumble
+
+Runs the game pad's motors (low: the big one, high: the small one, 0 to 1)
+for msec ms, scaled by in_rumble (0 turns it off). Only while the pad is
+in use (used in the last minute), so a pad left on the desk stays still.
+===============
+*/
+void IN_Rumble( float low, float high, int msec )
+{
+	float s;
+
+	if ( !gamepad || !in_rumble || in_rumble->value <= 0.0f )
+		return;
+	if ( Sys_Milliseconds() - in_padUsed > 60000 )
+		return;
+	s = in_rumble->value > 1.0f ? 1.0f : in_rumble->value;
+	low = low * s > 1.0f ? 1.0f : low * s;
+	high = high * s > 1.0f ? 1.0f : high * s;
+	SDL_GameControllerRumble( gamepad, (Uint16)( low * 65535.0f ), (Uint16)( high * 65535.0f ), msec );
+}
+#endif
+
 /*
 ===============
 IN_GamepadMove
@@ -824,6 +861,9 @@ static void IN_GamepadMove( void )
 		qboolean pressed = SDL_GameControllerGetButton(gamepad, sdlButton);
 		if (pressed != stick_state.buttons[i])
 		{
+#ifdef __riscos__
+			in_padUsed = Sys_Milliseconds();
+#endif
 			Com_QueueEvent(in_eventTime, SE_KEY, IN_KeyFor(sdlButton), pressed, 0, NULL);
 			stick_state.buttons[i] = pressed;
 		}
@@ -856,6 +896,9 @@ static void IN_GamepadMove( void )
 
 		if (axis != oldAxis)
 		{
+#ifdef __riscos__
+			in_padUsed = Sys_Milliseconds();
+#endif
 			const int negMap[SDL_CONTROLLER_AXIS_MAX] = { K_PAD0_LEFTSTICK_LEFT,  K_PAD0_LEFTSTICK_UP,   K_PAD0_RIGHTSTICK_LEFT,  K_PAD0_RIGHTSTICK_UP, 0, 0 };
 			const int posMap[SDL_CONTROLLER_AXIS_MAX] = { K_PAD0_LEFTSTICK_RIGHT, K_PAD0_LEFTSTICK_DOWN, K_PAD0_RIGHTSTICK_RIGHT, K_PAD0_RIGHTSTICK_DOWN, K_PAD0_LEFTTRIGGER, K_PAD0_RIGHTTRIGGER };
 

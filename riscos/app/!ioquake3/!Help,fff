@@ -1,11 +1,19 @@
 ioquake3 for RISC OS
 ====================
-Version 0.2.18 (24 Dec 2026)
+Version 0.2.19 (27 Dec 2026)
 
 Quake III Arena's engine (ioquake3), for RISC OS 5 on a Raspberry Pi 2 or
 later (best on a Pi 4). With RISC3D (a Pi 4's GPU, or RoMac on a Mac) the
 GPU draws it at full size; without, the processor draws it with
 riscos-mesa's OpenGL at a low resolution scaled up to fill the screen.
+
+New in 0.2.19: game pads rumble, on pads that can (wired and wireless
+Xbox 360 pads, PS3 and PS4 pads, the PlayStation USB adaptor): when
+you're hurt, die, land a long fall or fire, and with the thumps of the
+id logo at start-up. See Game pads below to turn the firing rumble off
+or change the strength. USBJoystick 0.27 is included, and the sticks
+and D-pad now work with it. Just after PackMan installs RISC3D, the game
+asks for a restart of RISC OS instead of vanishing as it starts.
 
 New in 0.2.18: the frame rate is no longer capped at 85, so the counter
 shows what the machine can do (settings saved with the old 85 change
@@ -188,6 +196,13 @@ and B goes back. Setup > Controls changes any of them. The pad is read by
 USBJoystick (Richard Walker's module, in this application; a newer copy
 in !System is used instead). Set ioquake3$NoJoystick to anything to leave
 it out.
+
+Pads that can rumble (wired and wireless Xbox 360 pads, PS3 and PS4
+pads, the PlayStation USB adaptor) rumble when you are hurt, die, land a
+long fall or fire, and with the id logo at start-up. In the console,
+in_rumbleFire 0 stops the rumble when you fire, and in_rumble sets the
+strength (1 full, 0.5 half, 0 off). Both are saved. A pad that hasn't
+been used for a minute stays still.
 
 To have the right stick look like an aircraft's (push up to look down),
 open the console and type these two lines, pressing Return after each:

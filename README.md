@@ -1,6 +1,6 @@
 # ioquake3 for RISC OS
 
-Version 0.2.18 (24 Dec 2026). What changed in each version is under [Changes](#changes) at the
+Version 0.2.19 (27 Dec 2026). What changed in each version is under [Changes](#changes) at the
 end, and on the [releases page](https://github.com/davidpsharp/riscos-quake3/releases).
 
 A port of [ioquake3](https://github.com/ioquake/ioq3) (Quake III Arena's engine)
@@ -132,7 +132,7 @@ installer on its icon does the same without the download.
 | Timer | `Sys_Milliseconds` from `OS_ReadMonotonicTime` plus HAL counter 0: UnixLib's `gettimeofday` counts in centiseconds, which made frame timing jump in 10 ms steps |
 | Renderer | `r_glFastest` (`GL_PERSPECTIVE_CORRECTION_HINT`, `GL_FASTEST`) keeps mipmapped textures on riscos-mesa's NEON route; vertex lighting and no multitexture by default, put back after a game's `default.cfg` (OpenArena's turns vertex lighting off) |
 | Display | `r_renderHeight`/`r_renderWidth`/`r_overlay` set riscos-mesa SDL's render size and overlay; full screen is SDL's multitasking full screen window, which the overlay needs; the renderer takes the GL drawable's size |
-| Input | Mouse look through SDL's relative mouse mode (this port's fixes, `riscos/sdl2/patches` 04-08, are now in Andy's SDL). A full screen window counts as focused (SDL never gives input focus). In a window the menus let go of the mouse, and Quake's pointer follows it over the window. USB pads through `riscos/riscospads` (USBJoystick and SDL's virtual joysticks), with analogue sticks on by default |
+| Input | Mouse look through SDL's relative mouse mode (this port's fixes, `riscos/sdl2/patches` 04-08, are now in Andy's SDL). A full screen window counts as focused (SDL never gives input focus). In a window the menus let go of the mouse, and Quake's pointer follows it over the window. USB pads through `riscos/riscospads` (USBJoystick and SDL's virtual joysticks), with analogue sticks on by default. Rumble (USBJoystick 0.27): hurt, death, long falls, firing (`in_rumbleFire`), the id logo's thumps; `in_rumble` sets the strength |
 | UI | `q3_ui` recognises the demo (`com_basegame demoq3`): demo menus, no CD key. Error dialogs are Wimp error boxes |
 | Desktop | Icon (`!Sprites`, `!Sprites22`; drawn by `riscos/tools/make_icon.py`); the icon bar menu has Info (version, authors), Help and Quit, from Andy's SDL; the window's title shows the port's version |
 | Tools | `com_fpsLog N` (averaged fps and per-part times every N seconds); `r_speeds 1` counts draw calls and texture binds; `Q3Prof` sampling profiler (below) |
@@ -353,6 +353,15 @@ Also looked at, afternoon of the same day:
 ## Changes
 
 Recent versions; the [releases page](https://github.com/davidpsharp/riscos-quake3/releases) has every one.
+
+0.2.19 (27 Dec 2026): game pads rumble, on pads that can (wired and
+wireless Xbox 360 pads, PS3 and PS4 pads, the PlayStation USB adaptor): when you're hurt, die,
+land a long fall or fire, and with the thumps of the id logo at start-up. `in_rumbleFire 0` in
+the console turns off the firing rumble, and `in_rumble` sets the strength (0 off, 1 full).
+Richard Walker's USBJoystick 0.27, which added rumble, is bundled. 0.27 also changed how it
+describes a pad, which left 0.2.18 with one working stick axis and no D-pad when 0.27 was the
+copy loaded; this version reads both 0.26 and 0.27 correctly. Just after PackMan installs
+RISC3D, the game asks for a restart of RISC OS instead of vanishing as it starts.
 
 0.2.18 (24 Dec 2026): the frame rate is no longer capped at 85 by
 default, so the counter shows what the machine can do (settings saved with the old 85 change

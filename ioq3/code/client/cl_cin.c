@@ -131,6 +131,13 @@ static cinematics_t		cin;
 static cin_cache		cinTable[MAX_VIDEO_HANDLES];
 static int				currentHandle = -1;
 static int				CL_handle = -1;
+#ifdef __riscos__
+/* The id logo at start-up: a short, sharp rumble with each of its four
+   thumps, at these times (ms) into its sound, timed by the frames decoded
+   (30 a second) so they keep step with the picture and sound. */
+static const int cin_logoThumps[] = { 1000, 1750, 2400, 3080 };
+static int cin_logoNext = -1;	/* the next thump, or -1: not the logo */
+#endif
 
 extern int				s_soundtime;		// sample PAIRS
 
@@ -1628,6 +1635,9 @@ void CL_PlayCinematic_f(void) {
 
 	S_StopAllSounds ();
 
+#ifdef __riscos__
+	cin_logoNext = Q_stricmp( COM_SkipPath( arg ), "idlogo.roq" ) ? -1 : 0;
+#endif
 	CL_handle = CIN_PlayCinematic( arg, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, bits );
 	if (CL_handle >= 0) {
 		do {
@@ -1643,10 +1653,29 @@ void SCR_DrawCinematic (void) {
 	}
 }
 
+#ifdef __riscos__
+static void CIN_LogoRumble( void )
+{
+	int t, n = ARRAY_LEN( cin_logoThumps ), hit = -1;
+
+	if ( cin_logoNext < 0 || cin_logoNext >= n || cinTable[CL_handle].status != FMV_PLAY ||
+	     cinTable[CL_handle].numQuads <= 0 )
+		return;
+	t = cinTable[CL_handle].numQuads * 1000 / 30;
+	while ( cin_logoNext < n && t >= cin_logoThumps[cin_logoNext] )
+		hit = cin_logoNext++;	/* a slow frame: only the latest */
+	if ( hit >= 0 )
+		IN_Rumble( hit == n - 1 ? 1.0f : 0.8f, 0.6f, hit == n - 1 ? 220 : 120 );
+}
+#endif
+
 void SCR_RunCinematic (void)
 {
 	if (CL_handle >= 0 && CL_handle < MAX_VIDEO_HANDLES) {
 		CIN_RunCinematic(CL_handle);
+#ifdef __riscos__
+		CIN_LogoRumble();
+#endif
 	}
 }
 

@@ -191,6 +191,88 @@ void CL_ParsePacketEntities( msg_t *msg, clSnapshot_t *oldframe, clSnapshot_t *n
 }
 
 
+#ifdef __riscos__
+/*
+==================
+CL_RumbleSnapshot
+
+Game pad rumble (IN_Rumble), from what changed in our own player state
+between two snapshots, as the game code (QVMs) knows nothing of rumble.
+Damage and death use the engine's own fields (and health, stat 0 in every
+game we know); falls and firing use Quake III's event and weapon numbers
+(bg_public.h), which OpenArena shares: a mod with others loses only those.
+Not while playing back a demo, spectating or following another player.
+==================
+*/
+static void CL_RumbleSnapshot( const playerState_t *old, const playerState_t *ps )
+{
+	static cvar_t *in_rumbleFire;
+	float low = 0.0f, high = 0.0f, d;
+	int msec = 0, i, drop;
+
+#define CL_RUMBLE( l, h, m ) do { \
+		if ( (l) > low ) low = (l); \
+		if ( (h) > high ) high = (h); \
+		if ( (m) > msec ) msec = (m); \
+	} while ( 0 )
+
+	if ( !in_rumbleFire )
+		in_rumbleFire = Cvar_Get( "in_rumbleFire", "1", CVAR_ARCHIVE );
+	if ( clc.demoplaying || old->clientNum != ps->clientNum )
+		return;
+	if ( ( ps->pm_flags & 4096 ) /* PMF_FOLLOW */ || ps->pm_type == 2 /* PM_SPECTATOR */ )
+		return;
+
+	// hurt: the pain event (at most every 0.7 s), or health falling by 3 or more
+	drop = old->stats[0] - ps->stats[0];
+	if ( ps->damageEvent != old->damageEvent || ( drop >= 3 && old->stats[0] > 0 ) )
+	{
+		d = ( ps->damageCount > drop ? ps->damageCount : drop ) / 80.0f;
+		if ( d > 1.0f )
+			d = 1.0f;
+		CL_RUMBLE( 0.35f + 0.65f * d, 0.2f + 0.5f * d, 150 + (int)( 200 * d ) );
+	}
+	// died
+	if ( ps->stats[0] <= 0 && old->stats[0] > 0 )
+		CL_RUMBLE( 1.0f, 0.7f, 700 );
+
+	for ( i = old->eventSequence; i < ps->eventSequence; i++ )
+	{
+		if ( i < ps->eventSequence - MAX_PS_EVENTS )
+			continue;
+		switch ( ps->events[ i & ( MAX_PS_EVENTS - 1 ) ] & ~768 /* EV_EVENT_BITS */ )
+		{
+		case 11:	// EV_FALL_MEDIUM
+			CL_RUMBLE( 0.4f, 0.2f, 120 );
+			break;
+		case 12:	// EV_FALL_FAR
+			CL_RUMBLE( 0.8f, 0.4f, 200 );
+			break;
+		case 23:	// EV_FIRE_WEAPON
+			if ( !in_rumbleFire->integer )
+				break;
+			switch ( ps->weapon )
+			{
+			case 5: case 7: case 9:	// rocket launcher, railgun, BFG
+				CL_RUMBLE( 0.5f, 0.5f, 150 );
+				break;
+			case 3: case 4:		// shotgun, grenade launcher
+				CL_RUMBLE( 0.3f, 0.4f, 100 );
+				break;
+			default:			// gauntlet, machine gun, lightning, plasma
+				CL_RUMBLE( 0.0f, 0.25f, 60 );
+				break;
+			}
+			break;
+		}
+	}
+#undef CL_RUMBLE
+
+	if ( msec )
+		IN_Rumble( low, high, msec );
+}
+#endif
+
 /*
 ================
 CL_ParseSnapshot
@@ -302,6 +384,10 @@ void CL_ParseSnapshot( msg_t *msg ) {
 		cl.snapshots[oldMessageNum & PACKET_MASK].valid = qfalse;
 	}
 
+#ifdef __riscos__
+	if ( cl.snap.valid )
+		CL_RumbleSnapshot( &cl.snap.ps, &newSnap.ps );
+#endif
 	// copy to the current good spot
 	cl.snap = newSnap;
 	cl.snap.ping = 999;

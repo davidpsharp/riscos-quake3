@@ -65,8 +65,19 @@ RISCOS_Pads_Quit();   /* before SDL_QuitSubSystem(SDL_INIT_JOYSTICK) or SDL_Quit
   changed to use the game controller API (riscos-n64, 22 Dec 2026).
 - **Testing on a Mac:** `test/hosttest.c` runs the add-on against the Mac's SDL 2 with a fake
   USBJoystick (a USB Xbox One pad as RoWin presents it) and prints the SDL button each input
-  gives. How to build it is at the top of the file.
-- **Not supported:** rumble. USBJoystick has it only as * commands.
+  gives. How to build it is at the top of the file. `V27=1` fakes USBJoystick 0.27's layout.
+- **USBJoystick 0.27 changed its records** (27 Dec 2026): axis records lost their last field
+  (`is_digital`), and a hat or D-pad is no longer two axes but read with `Joystick_HatValues`
+  (SWI &43F48, a direction mask per hat in SDL's `SDL_HAT_*` bits). Before this add-on knew
+  that, 0.27 left a pad with at most one working axis and no D-pad, whichever copy of the module
+  loaded (a program whose `!Run` asks for 0.26 still gets 0.27 when it's in `!System`). The add-on
+  now tells hat axes by their type (1 to 4, 0.26 only) and reads hats either way.
+- **Rumble:** `SDL_GameControllerRumble` / `SDL_JoystickRumble` work on pads whose driver in
+  USBJoystick 0.27 or later can rumble (it reports `Joystick_Cap_Rumble`: wired and wireless Xbox
+  360 pads, PS3 and PS4 pads, the PlayStation USB adaptor). The add-on passes SDL's strengths to
+  `Joystick_Rumble` with no duration; SDL stops the motors when the rumble ends, and the module
+  stops them after 5 seconds if nothing does. On other pads, or an older module,
+  `SDL_GameControllerHasRumble` is false.
 
 ## Tested
 

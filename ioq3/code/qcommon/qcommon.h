@@ -1062,6 +1062,9 @@ qboolean UI_usesUniqueCDKey(void);
 //
 void IN_Init( void *windowData );
 void IN_Frame( void );
+#ifdef __riscos__
+void IN_Rumble( float low, float high, int msec );
+#endif
 void IN_Shutdown( void );
 void IN_Restart( void );
 
