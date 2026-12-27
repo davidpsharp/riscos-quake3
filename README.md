@@ -1,6 +1,6 @@
 # ioquake3 for RISC OS
 
-Version 0.2.19 (27 Dec 2026). What changed in each version is under [Changes](#changes) at the
+Version 0.2.20 (27 Dec 2026). What changed in each version is under [Changes](#changes) at the
 end, and on the [releases page](https://github.com/davidpsharp/riscos-quake3/releases).
 
 A port of [ioquake3](https://github.com/ioquake/ioq3) (Quake III Arena's engine)
@@ -353,6 +353,12 @@ Also looked at, afternoon of the same day:
 ## Changes
 
 Recent versions; the [releases page](https://github.com/davidpsharp/riscos-quake3/releases) has every one.
+
+0.2.20 (27 Dec 2026): Xbox pads that USBJoystick reads itself (they
+aren't HID: wired Xbox 360 pads, and Xbox One pads once USBJoystick supports them) are mapped
+to match how USBJoystick gives them. SDL's macOS mappings, used for them until now, expect the
+macOS driver's layout, so their sticks came out upside down, the D-pad did nothing, and Back,
+Start and the stick clicks were on the wrong buttons.
 
 0.2.19 (27 Dec 2026): game pads rumble, on pads that can (wired and
 wireless Xbox 360 pads, PS3 and PS4 pads, the PlayStation USB adaptor): when you're hurt, die,
