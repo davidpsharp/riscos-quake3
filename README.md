@@ -358,7 +358,9 @@ Recent versions; the [releases page](https://github.com/davidpsharp/riscos-quake
 aren't HID: wired Xbox 360 pads, and Xbox One pads once USBJoystick supports them) are mapped
 to match how USBJoystick gives them. SDL's macOS mappings, used for them until now, expect the
 macOS driver's layout, so their sticks came out upside down, the D-pad did nothing, and Back,
-Start and the stick clicks were on the wrong buttons.
+Start and the stick clicks were on the wrong buttons. Xbox One pads not yet supported by the
+publicly available USBjoystick v0.27 but hopefully will be soon - tested on a modified version
+here.
 
 0.2.19 (27 Dec 2026): game pads rumble, on pads that can (wired and
 wireless Xbox 360 pads, PS3 and PS4 pads, the PlayStation USB adaptor): when you're hurt, die,
