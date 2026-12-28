@@ -751,9 +751,39 @@ char *Sys_ParseProtocolUri( const char *uri )
 Sys_SigHandler
 =================
 */
+#ifdef __riscos__
+#include <kernel.h>
+/* Stop every pad's motors straight away, by SWI (USBJoystick's
+   Joystick_Rumble, &43F54), in case the shutdown below crashes before
+   riscospads can: an Xbox One pad keeps its last rumble for minutes.
+   Only if the SWI has that name: other Joystick modules (!HID's) share
+   the chunk. */
+static void Sys_RISCOS_StopRumble( void )
+{
+	_kernel_swi_regs r;
+	int slot;
+
+	r.r[0] = 0;
+	r.r[1] = (int)"Joystick_Rumble";
+	if ( _kernel_swi( 0x39 /* OS_SWINumberFromString */, &r, &r ) || r.r[0] != 0x43F54 )
+		return;
+
+	for ( slot = 0; slot < 32; slot++ )
+	{
+		r.r[0] = slot;
+		r.r[1] = r.r[2] = r.r[3] = r.r[4] = r.r[5] = 0;
+		_kernel_swi( 0x43F54, &r, &r );	/* errors ignored: no pad, or no module */
+	}
+}
+#endif
+
 void Sys_SigHandler( int signal )
 {
 	static qboolean signalcaught = qfalse;
+
+#ifdef __riscos__
+	Sys_RISCOS_StopRumble();
+#endif
 
 	if( signalcaught )
 	{
