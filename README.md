@@ -1,6 +1,6 @@
 # ioquake3 for RISC OS
 
-Version 0.2.20 (27 Dec 2026). What changed in each version is under [Changes](#changes) at the
+Version 0.2.21 (29 Dec 2026). What changed in each version is under [Changes](#changes) at the
 end, and on the [releases page](https://github.com/davidpsharp/riscos-quake3/releases).
 
 A port of [ioquake3](https://github.com/ioquake/ioq3) (Quake III Arena's engine)
@@ -353,6 +353,12 @@ Also looked at, afternoon of the same day:
 ## Changes
 
 Recent versions; the [releases page](https://github.com/davidpsharp/riscos-quake3/releases) has every one.
+
+0.2.21 (29 Dec 2026): the game no longer crashes at start-up when another
+Joystick module (such as the old !HID package's) answers in USBJoystick's place: the pad code
+checks every answer before using it, and without USBJoystick there are simply no pads (Andrew
+Youll's fix). A pad's rumble now stops when the game quits or crashes, or the pad is unplugged;
+an Xbox One pad (in a USBJoystick that supports it) could otherwise go on buzzing for minutes.
 
 0.2.20 (27 Dec 2026): Xbox pads that USBJoystick reads itself (they
 aren't HID: wired Xbox 360 pads, and Xbox One pads once USBJoystick supports them) are mapped

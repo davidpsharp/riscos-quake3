@@ -1,11 +1,16 @@
 ioquake3 for RISC OS
 ====================
-Version 0.2.20 (27 Dec 2026)
+Version 0.2.21 (29 Dec 2026)
 
 Quake III Arena's engine (ioquake3), for RISC OS 5 on a Raspberry Pi 2 or
 later (best on a Pi 4). With RISC3D (a Pi 4's GPU, or RoMac on a Mac) the
 GPU draws it at full size; without, the processor draws it with
 riscos-mesa's OpenGL at a low resolution scaled up to fill the screen.
+
+New in 0.2.21: no crash at start-up when another Joystick module (such
+as the old !HID package's) answers in USBJoystick's place: there are
+just no pads. A pad's rumble stops when the game quits or crashes, or
+the pad is unplugged.
 
 New in 0.2.20: on Xbox pads that USBJoystick reads itself (wired Xbox
 360 pads, and Xbox One pads once USBJoystick supports them), the sticks

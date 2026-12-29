@@ -282,8 +282,8 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 // The RISC OS port's own version and date: the icon bar Info window shows
 // them (sdl/sdl_glimp.c), and riscos/package.sh checks !Help says the same
-#define RISCOS_PORT_VERSION "0.2.20"
-#define RISCOS_PORT_DATE "27 Dec 2026"
+#define RISCOS_PORT_VERSION "0.2.21"
+#define RISCOS_PORT_DATE "29 Dec 2026"
 
 #endif
 
