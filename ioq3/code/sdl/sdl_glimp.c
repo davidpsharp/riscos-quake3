@@ -972,6 +972,9 @@ static qboolean GLimp_StartDriverAndSetMode(int mode, qboolean fullscreen, qbool
 		SDL_SetHint("SDL_RISCOS_APP_AUTHOR", "id Software; ioquake3 contributors");
 		SDL_SetHint("SDL_RISCOS_APP_PORTED_BY", "David Sharp");
 		SDL_SetHint("SDL_RISCOS_APP_VERSION", RISCOS_PORT_VERSION " (" RISCOS_PORT_DATE ")");
+		// a Website row, which a click opens in a browser (!MesaLibs 20.3.5-35
+		// and later; older ones leave the row out)
+		SDL_SetHint("SDL_RISCOS_APP_WEBSITE", "https://davidsharp.com/riscos/quake3/");
 #endif
 
 		if (SDL_Init(SDL_INIT_VIDEO) != 0)
