@@ -3705,8 +3705,17 @@ void CL_Init( void ) {
 	m_filter = Cvar_Get ("m_filter", "0", CVAR_ARCHIVE);
 #endif
 
+#ifdef __riscos__
+	// How fast the right stick turns the view, in degrees a second per unit
+	// of stick (full tilt 32767): Quake's 0.022 each is about 720 degrees a
+	// second, too fast to aim with. These are about 200 across and 130 up and
+	// down (David's choice, 0.2.22). sdl_input.c moves an old saved 0.022 on.
+	j_pitch =        Cvar_Get ("j_pitch",        "0.004", CVAR_ARCHIVE);
+	j_yaw =          Cvar_Get ("j_yaw",          "-0.006", CVAR_ARCHIVE);
+#else
 	j_pitch =        Cvar_Get ("j_pitch",        "0.022", CVAR_ARCHIVE);
 	j_yaw =          Cvar_Get ("j_yaw",          "-0.022", CVAR_ARCHIVE);
+#endif
 	j_forward =      Cvar_Get ("j_forward",      "-0.25", CVAR_ARCHIVE);
 	j_side =         Cvar_Get ("j_side",         "0.25", CVAR_ARCHIVE);
 	j_up =           Cvar_Get ("j_up",           "0", CVAR_ARCHIVE);

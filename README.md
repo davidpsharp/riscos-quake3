@@ -1,6 +1,6 @@
 # ioquake3 for RISC OS
 
-Version 0.2.21 (29 Dec 2026). What changed in each version is under [Changes](#changes) at the
+Version 0.2.22 (29 Dec 2026). What changed in each version is under [Changes](#changes) at the
 end, and on the [releases page](https://github.com/davidpsharp/riscos-quake3/releases).
 
 A port of [ioquake3](https://github.com/ioquake/ioq3) (Quake III Arena's engine)
@@ -353,6 +353,11 @@ Also looked at, afternoon of the same day:
 ## Changes
 
 Recent versions; the [releases page](https://github.com/davidpsharp/riscos-quake3/releases) has every one.
+
+0.2.22 (29 Dec 2026): the right stick turns the view more slowly: about 200 degrees a
+second across and 130 up and down at full tilt (`j_yaw -0.006`, `j_pitch 0.004`), where
+Quake's 0.022 was about 720 each way, too fast to aim with. Saved settings still at the old
+values are moved on. !Help says how to change it.
 
 0.2.21 (29 Dec 2026): the game no longer crashes at start-up when another
 Joystick module (such as the old !HID package's) answers in USBJoystick's place: the pad code

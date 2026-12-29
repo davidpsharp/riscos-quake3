@@ -1,11 +1,15 @@
 ioquake3 for RISC OS
 ====================
-Version 0.2.21 (29 Dec 2026)
+Version 0.2.22 (29 Dec 2026)
 
 Quake III Arena's engine (ioquake3), for RISC OS 5 on a Raspberry Pi 2 or
 later (best on a Pi 4). With RISC3D (a Pi 4's GPU, or RoMac on a Mac) the
 GPU draws it at full size; without, the processor draws it with
 riscos-mesa's OpenGL at a low resolution scaled up to fill the screen.
+
+New in 0.2.22: the right stick turns the view more slowly (it was
+about two full turns a second at full tilt), so you can aim with it.
+Game pads says how to change the speed.
 
 New in 0.2.21: no crash at start-up when another Joystick module (such
 as the old !HID package's) answers in USBJoystick's place: there are
@@ -205,6 +209,18 @@ and B goes back. Setup > Controls changes any of them. The pad is read by
 USBJoystick (Richard Walker's module, in this application; a newer copy
 in !System is used instead). Set ioquake3$NoJoystick to anything to leave
 it out.
+
+To change how fast the right stick turns the view, open the console and
+type these two lines, pressing Return after each:
+
+  /j_yaw -0.006
+  /j_pitch 0.004
+
+j_yaw is across and j_pitch up and down. Smaller numbers turn more
+slowly, bigger ones faster; keep j_yaw negative and j_pitch positive.
+These are the defaults: about 200 degrees a second across and 130 up
+and down at full tilt (Quake's own 0.022 is about 720). They are saved,
+so they last.
 
 Pads that can rumble (wired and wireless Xbox 360 pads, PS3 and PS4
 pads, the PlayStation USB adaptor) rumble when you are hurt, die, land a

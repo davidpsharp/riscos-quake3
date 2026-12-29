@@ -1541,12 +1541,23 @@ void IN_Init( void *windowData )
 	in_joystickThreshold = Cvar_Get( "joy_threshold", "0.32125", CVAR_ARCHIVE );
 	// Configs saved by an older version keep its defaults: 0.2.2 and before
 	// had pads off (in_joystick 0) and digital sticks (in_joystickUseAnalog 0),
-	// and before 0.2.9 joy_threshold was 0.15. Move each old default to the
-	// new one, once (riscos-rtcw found the in_joystick trap). in_joystick is
-	// latched: forced, so it counts in this run.
+	// and before 0.2.9 joy_threshold was 0.15; before 0.2.22 j_pitch and
+	// j_yaw were 0.022 and -0.022. Move each old default to the new one, once
+	// (riscos-rtcw found the in_joystick trap). in_joystick is latched:
+	// forced, so it counts in this run.
 	{
 		cvar_t *done = Cvar_Get( "in_riscosJoyDefaults", "0", CVAR_ARCHIVE );
 
+		if( done->integer < 3 )
+		{
+			cvar_t *pitch = Cvar_Get( "j_pitch", "0.004", CVAR_ARCHIVE );
+			cvar_t *yaw = Cvar_Get( "j_yaw", "-0.006", CVAR_ARCHIVE );
+
+			if( pitch->value == 0.022f )
+				Cvar_Set( "j_pitch", "0.004" );
+			if( yaw->value == -0.022f )
+				Cvar_Set( "j_yaw", "-0.006" );
+		}
 		if( done->integer < 2 )
 		{
 			if( done->integer < 1 && in_joystickThreshold->value == 0.15f )
@@ -1555,8 +1566,9 @@ void IN_Init( void *windowData )
 				Cvar_Set2( "in_joystick", "1", qtrue );
 			if( !Cvar_Get( "in_joystickUseAnalog", "1", CVAR_ARCHIVE )->integer )
 				Cvar_Set( "in_joystickUseAnalog", "1" );
-			Cvar_Set( "in_riscosJoyDefaults", "2" );
 		}
+		if( done->integer < 3 )
+			Cvar_Set( "in_riscosJoyDefaults", "3" );
 	}
 #else
 	in_joystick = Cvar_Get( "in_joystick", "0", CVAR_ARCHIVE|CVAR_LATCH );
